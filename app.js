@@ -51,7 +51,8 @@ const state = {
   lastAcad: load('lastAcad', 0)
 };
 
-for (const it of load('cache', [])) state.shown.set(it.id, it);
+/* Eski sürümden kalan, yayın türü ve yayın yeri bilgisi olmayan akademi kayıtları atılır; süzgeçler bu bilgilere dayanıyor */
+for (const it of load('cache', [])) if (!(it.dateOnly && !('vtype' in it))) state.shown.set(it.id, it);
 
 /* ---------- Ağ ---------- */
 async function fetchText(url, timeout = TIMEOUT_MS) {
@@ -313,7 +314,12 @@ function addItems(src, items, direct) {
     if (!raw.title || !raw.link) continue;
     const id = raw.link;
     const known = state.shown.get(id) || state.pending.get(id);
-    if (known) { if (raw.cites != null) known.cites = raw.cites; continue; }
+    if (known) {
+      if (raw.cites != null) known.cites = raw.cites;
+      for (const k of ['vtype', 'venueId', 'venue']) if (raw[k] && !known[k]) known[k] = raw[k];
+      if (raw.core) known.core = true;
+      continue;
+    }
     if (Date.now() - raw.date > maxAge(src.id)) continue;
     const item = { id, title: raw.title, link: raw.link, date: raw.date, summary: raw.summary || '',
                    venue: raw.venue || '', lang: raw.lang || src.lang, dateOnly: !!raw.dateOnly, src: src.id,
