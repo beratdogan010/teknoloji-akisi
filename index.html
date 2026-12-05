@@ -45,7 +45,7 @@
 
   /* Seçenekler paneli: her satır aynı boşluk ve hizada */
   .panel { display: grid; gap: 10px; padding-bottom: 12px; }
-  .headline { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .headline { display: flex; justify-content: flex-end; }
   h1 { font-size: 18px; margin: 0; }
   .status { font-size: 13px; color: var(--muted); }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -140,7 +140,6 @@
 
     <div class="panel extra">
       <div class="headline">
-        <h1>Bilim ve Teknoloji</h1>
         <span class="status" id="status">Yükleniyor…</span>
       </div>
 
@@ -198,6 +197,6 @@
   <main id="list"></main>
 </div>
 
-<script src="app.js?v=2026120503"></script>
+<script src="app.js?v=2026120504"></script>
 </body>
 </html>
