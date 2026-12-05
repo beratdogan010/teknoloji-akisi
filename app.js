@@ -109,7 +109,7 @@ const PERIOD_DAYS = { '1y': 365, '5y': 1826, '10y': 3652 };
 /* Süzgeçler aramanın kendisine eklenir; böylece "sadece konferans", "yüksek etkili" ya da "son 5 yıl" seçildiğinde
    OpenAlex'in tamamında bu koşullara uyan yayınlar aranır, sadece gelen sonuçların içinde süzülmez */
 const serverSort = () => ({ date: 'publication_date:desc', cites: 'cited_by_count:desc' }[state.acadSort] || '');
-function searchUrl(q, page) {
+function searchUrl(q, page, author) {
   const f = ['to_publication_date:' + new Date().toISOString().slice(0, 10)];
   const days = PERIOD_DAYS[state.acadPeriod];
   if (days) f.push('from_publication_date:' + new Date(Date.now() - days * 864e5).toISOString().slice(0, 10));
@@ -119,8 +119,9 @@ function searchUrl(q, page) {
   else if (state.acadType === 'preprint') f.push('type:preprint');
   else f.push('type:article|conference-paper|preprint');
   if (state.acadLevel === 'high') f.push('primary_location.source.is_core:true');
+  if (author) f.push('authorships.author.id:' + author.id);
   const sort = serverSort();
-  return 'https://api.openalex.org/works?search=' + encodeURIComponent(q) + '&filter=' + f.join(',') +
+  return 'https://api.openalex.org/works?' + (author ? '' : 'search=' + encodeURIComponent(q) + '&') + 'filter=' + f.join(',') +
     (sort ? '&sort=' + sort : '') + '&per_page=50&page=' + page +
     '&select=id,doi,title,publication_date,cited_by_count,primary_location,abstract_inverted_index,language,type';
 }
@@ -145,15 +146,37 @@ function parseWorks(d) {
   });
 }
 
-async function runSearch(q, more) {
+/* Yazar araması: ad önce OpenAlex'in yazar listesinde aranır, kullanıcı doğru kişiyi seçince o kişinin yayınları getirilir */
+async function findAuthors(q) {
   q = (q || '').trim();
   if (!q) return;
-  const prev = more && state.search && state.search.q === q ? state.search : null;
-  const page = prev ? prev.page + 1 : 1;
-  state.search = { q, items: prev ? prev.items : [], total: prev ? prev.total : 0, page: page - 1, loading: true };
+  state.search = { q, pick: true, loading: true, items: [], authors: [] };
   render();
   try {
-    const d = JSON.parse(await fetchText(searchUrl(q, page), ACAD_TIMEOUT_MS));
+    const d = JSON.parse(await fetchText('https://api.openalex.org/authors?search=' + encodeURIComponent(q) +
+      '&per_page=10&select=id,display_name,works_count,cited_by_count,last_known_institutions', ACAD_TIMEOUT_MS));
+    const authors = (d.results || []).map(a => ({ id: a.id.split('/').pop(), name: a.display_name, works: a.works_count || 0,
+      cites: a.cited_by_count || 0, inst: ((a.last_known_institutions || [])[0] || {}).display_name || '' }));
+    state.search = { q, pick: true, items: [], authors };
+  } catch (e) {
+    state.search = { q, pick: true, items: [], authors: [], err: /HTTP 429/.test(e.message)
+      ? 'Bu internet bağlantısı için günlük ücretsiz arama hakkı doldu. Hak her gece 03:00\'te yenilenir.'
+      : 'Arama yapılamadı (' + (e.name === 'AbortError' ? 'zaman aşımı' : e.message) + '). Bağlantını kontrol edip tekrar dene.' };
+  }
+  render();
+}
+
+async function runSearch(q, more, author) {
+  q = (q || '').trim();
+  if (!q) return;
+  if (!author && state.search && state.search.q === q) author = state.search.author;
+  if (!author && oaMode.value === 'author') { findAuthors(q); return; }
+  const prev = more && state.search && state.search.q === q ? state.search : null;
+  const page = prev ? prev.page + 1 : 1;
+  state.search = { q, author, items: prev ? prev.items : [], total: prev ? prev.total : 0, page: page - 1, loading: true };
+  render();
+  try {
+    const d = JSON.parse(await fetchText(searchUrl(q, page, author), ACAD_TIMEOUT_MS));
     const offset = prev ? prev.items.length : 0;
     const fresh = parseWorks(d).map(it => ({ ...it, rank: it.rank + offset }));
     const seen = new Set((prev ? prev.items : []).map(i => i.id));
@@ -168,10 +191,10 @@ async function runSearch(q, more) {
         save('venues', state.venues);
       } catch {}
     }
-    state.search = { q, items, total: (d.meta || {}).count || items.length, page, sort: serverSort() };
+    state.search = { q, author, items, total: (d.meta || {}).count || items.length, page, sort: serverSort() };
   } catch (e) {
     const quota = /HTTP 429/.test(e.message);
-    state.search = { q, items: prev ? prev.items : [], total: prev ? prev.total : 0, page: page - 1, err: quota
+    state.search = { q, author, items: prev ? prev.items : [], total: prev ? prev.total : 0, page: page - 1, err: quota
       ? 'Bu internet bağlantısı için günlük ücretsiz arama hakkı doldu. Hak her gece 03:00\'te yenilenir.'
       : 'Arama yapılamadı (' + (e.name === 'AbortError' ? 'zaman aşımı' : e.message) + '). Bağlantını kontrol edip tekrar dene.' };
   }
@@ -531,6 +554,9 @@ function render() {
     const s = state.search;
     t.textContent = s.loading ? '“' + s.q + '” OpenAlex\'te aranıyor…'
       : s.err ? s.err
+      : s.pick ? (s.authors.length ? '“' + s.q + '” adlı yazarlar: doğru kişiyi seç.' : '“' + s.q + '” adında yazar bulunamadı.')
+      : s.author ? s.author.name + ' adlı yazarın seçili süzgeçlere uyan ' + (s.total || 0).toLocaleString('tr-TR') +
+        ' yayını bulundu; ' + s.items.length + ' tanesi yüklendi.'
       : '“' + s.q + '” için seçili süzgeçlerle OpenAlex\'te ' + (s.total || 0).toLocaleString('tr-TR') +
         ' sonuç bulundu; ' + s.items.length + ' tanesi yüklendi.';
     const close = document.createElement('button');
@@ -538,9 +564,22 @@ function render() {
     close.addEventListener('click', closeSearch);
     info.append(t, close);
     list.append(info);
+    if (s.pick && !s.loading) {
+      for (const a of s.authors) {
+        const b = document.createElement('button');
+        b.className = 'author-pick';
+        const n = document.createElement('strong');
+        n.textContent = a.name;
+        const m = document.createElement('span');
+        m.textContent = [a.inst, a.works.toLocaleString('tr-TR') + ' yayın', a.cites.toLocaleString('tr-TR') + ' atıf'].filter(Boolean).join(' · ');
+        b.append(n, m);
+        b.addEventListener('click', () => runSearch(s.q, false, { id: a.id, name: a.name }));
+        list.append(b);
+      }
+    }
   }
 
-  if (!items.length && !(searching && (state.search.loading || state.search.err))) {
+  if (!items.length && !(searching && (state.search.loading || state.search.err || state.search.pick))) {
     const e = document.createElement('div');
     e.className = 'empty';
     const noAcad = !searching && state.cat === 'acad' &&
@@ -618,7 +657,7 @@ function render() {
     const more = document.createElement('button');
     more.className = 'more-results';
     more.textContent = 'Daha fazla sonuç yükle';
-    more.addEventListener('click', () => runSearch(state.search.q, true));
+    more.addEventListener('click', () => runSearch(state.search.q, true, state.search.author));
     list.append(more);
   }
 
@@ -692,18 +731,23 @@ function setLang(l) {
   save('lang', l);
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   renderChips();
-  if (state.cat === 'acad' && state.search && !state.search.loading) runSearch(state.search.q);
+  if (state.cat === 'acad' && state.search && !state.search.loading && !state.search.pick) runSearch(state.search.q);
   else render();
 }
 
+/* Her sekmenin arama metni ayrı tutulur; sekme değişince kutu o sekmenin metnini gösterir */
+const searchTexts = {};
 function setCat(c) {
+  searchTexts[state.cat] = searchBox.value;
+  searchBox.value = searchTexts[c] || '';
   state.cat = c;
   save('cat', c);
   document.querySelectorAll('#cats button').forEach(b => b.classList.toggle('on', b.dataset.cat === c));
   document.getElementById('fieldRow').style.display = c === 'acad' ? '' : 'none';
   document.getElementById('acadFilters').style.display = c === 'acad' ? '' : 'none';
   document.getElementById('oaSearch').style.display = c === 'acad' ? '' : 'none';
-  searchBox.placeholder = c === 'acad' ? 'Konu ara (Enter)…' : 'Haberlerde ara…';
+  oaMode.style.display = c === 'acad' ? '' : 'none';
+  setPlaceholder();
   applySrcToggle(srcOpen);
   renderChips();
   render();
@@ -720,6 +764,11 @@ function setField(f) {
 document.querySelectorAll('#cats button').forEach(b => b.addEventListener('click', () => setCat(b.dataset.cat)));
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 const searchBox = document.getElementById('search');
+const oaMode = document.getElementById('oaMode');
+function setPlaceholder() {
+  searchBox.placeholder = state.cat !== 'acad' ? 'Haberlerde ara…' : oaMode.value === 'author' ? 'Yazar adı (Enter)…' : 'Konu ara (Enter)…';
+}
+oaMode.addEventListener('change', setPlaceholder);
 searchBox.addEventListener('input', () => { if (!(state.cat === 'acad' && state.search)) render(); });
 searchBox.addEventListener('keydown', e => { if (e.key === 'Enter' && state.cat === 'acad') runSearch(searchBox.value); });
 document.getElementById('oaSearch').addEventListener('click', () => runSearch(searchBox.value));
@@ -738,7 +787,7 @@ for (const [id, key] of [['acadSort', 'acadSort'], ['acadType', 'acadType'], ['a
     save(key, el.value);
     const s = state.cat === 'acad' && state.search;
     // Önem ve ilgililik sıralaması gelen sonuçlar üzerinde yapılır; yeni arama hakkı harcanmaz
-    if (s && !s.loading && !(key === 'acadSort' && s.sort === serverSort())) runSearch(s.q);
+    if (s && !s.loading && !s.pick && !(key === 'acadSort' && s.sort === serverSort())) runSearch(s.q);
     else render();
   });
 }

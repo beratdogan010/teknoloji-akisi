@@ -1,4 +1,4 @@
-# Bilim ve Teknoloji
+# Teknoloji ve Bilim
 
 Teknoloji, bilim ve akademi alanlarındaki güncel haberleri ve yayınları tek bir sayfada toplayan, kâr amacı gütmeyen kişisel bir haber ve yayın takip aracıdır.
 
@@ -29,6 +29,7 @@ Teknoloji, bilim ve akademi alanlarındaki güncel haberleri ve yayınları tek 
 - **Akademik yayın takibi:** Altı ana alan ve 85 alt başlıkta dergi makaleleri, konferans bildirileri ve arXiv ön baskıları
 - **Önem sırası:** Akademik yayınlar; yayın yerinin etkisi, atıf sayısı ve yenilik birlikte değerlendirilerek sıralanır
 - **Süzgeçler:** Yayın türüne (dergi, konferans, ön baskı) ve yayın yerinin etkisine göre süzme
+- **OpenAlex araması:** Akademi sekmesinde konuya ya da yazara göre tüm OpenAlex'te arama; yazar aramasında aynı adlı kişiler kurum ve yayın sayısıyla listelenir, seçilen kişinin yayınları süzgeçlere uygun olarak gösterilir
 - **Arama ve okundu işareti:** Başlıklarda arama, okunan haberlerin işaretlenmesi, yalnızca okunmamışları gösterme
 - **Otomatik güncelleme:** Yeni haberler akışı kaydırmadan "yeni haber" düğmesiyle eklenir
 - **Mobil uyumlu:** Telefonda ana ekrana eklenerek uygulama gibi kullanılabilir
