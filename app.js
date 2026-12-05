@@ -46,7 +46,8 @@ const state = {
   acadOn: new Set(load('acadOn', [])),            // takip edilen akademi alt başlıkları
   acadSort: load('acadSort', 'score'),            // score: önem sırası, date: en yeni
   acadType: load('acadType', 'all'),              // all, journal, conference, preprint
-  acadLevel: load('acadLevel', 'all'),            // all, high
+  acadLevel: load('acadLevel', 'all'),
+  acadPeriod: load('acadPeriod', 'all'),          // all, 1y, 5y, 10y            // all, high
   venues: load('venues', {}),                     // yayın yerlerinin etki değerleri
   acadInterval: load('acadInterval', 240),        // akademi güncelleme sıklığı (dk)
   lastAcad: load('lastAcad', 0)
@@ -100,8 +101,94 @@ async function fetchSource(src) {
   return fetchVia(src.id, src.url, t => parse(src, t), src.type === 'rss');
 }
 
+/* Akademi araması: aranan konu kullanıcının kendi bağlantısından, anahtarsız olarak OpenAlex'in tamamında aranır.
+   Anahtarsız kota ağ başına günde yaklaşık 100 aramadır; bu yüzden her tuşta değil, Enter ya da düğmeyle aranır. */
+const SEARCH_SRC = { id: 'search', cat: 'acad', name: 'OpenAlex araması', lang: 'en' };
+const PERIOD_DAYS = { '1y': 365, '5y': 1826, '10y': 3652 };
+
+/* Süzgeçler aramanın kendisine eklenir; böylece "sadece konferans", "yüksek etkili" ya da "son 5 yıl" seçildiğinde
+   OpenAlex'in tamamında bu koşullara uyan yayınlar aranır, sadece gelen sonuçların içinde süzülmez */
+const serverSort = () => ({ date: 'publication_date:desc', cites: 'cited_by_count:desc' }[state.acadSort] || '');
+function searchUrl(q, page) {
+  const f = ['to_publication_date:' + new Date().toISOString().slice(0, 10)];
+  const days = PERIOD_DAYS[state.acadPeriod];
+  if (days) f.push('from_publication_date:' + new Date(Date.now() - days * 864e5).toISOString().slice(0, 10));
+  if (state.lang !== 'all') f.push('language:' + state.lang);
+  if (state.acadType === 'journal') f.push('type:article', 'primary_location.source.type:journal');
+  else if (state.acadType === 'conference') f.push('type:article|conference-paper', 'primary_location.source.type:conference');
+  else if (state.acadType === 'preprint') f.push('type:preprint');
+  else f.push('type:article|conference-paper|preprint');
+  if (state.acadLevel === 'high') f.push('primary_location.source.is_core:true');
+  const sort = serverSort();
+  return 'https://api.openalex.org/works?search=' + encodeURIComponent(q) + '&filter=' + f.join(',') +
+    (sort ? '&sort=' + sort : '') + '&per_page=50&page=' + page +
+    '&select=id,doi,title,publication_date,cited_by_count,primary_location,abstract_inverted_index,language,type';
+}
+
+function parseWorks(d) {
+  return (d.results || []).filter(w => w.title && w.publication_date).map((w, i) => {
+    const loc = w.primary_location || {};
+    const src = loc.source || {};
+    let abs = '';
+    if (w.abstract_inverted_index) {
+      const words = [];
+      for (const [word, pos] of Object.entries(w.abstract_inverted_index)) for (const p of pos) words[p] = word;
+      abs = words.filter(Boolean).join(' ');
+    }
+    const vid = (src.id || '').split('/').pop();
+    const pre = w.type === 'preprint' || src.type === 'repository';
+    const link = w.doi || loc.landing_page_url || w.id;
+    return { id: link, link, title: plain(w.title), date: toTime(w.publication_date), summary: plain(abs),
+             venue: pre && vid === 'S4306400194' ? 'arXiv ön baskı' : (src.display_name || ''), venueId: vid,
+             vtype: pre ? 'preprint' : (src.type || ''), core: !!src.is_core, cites: w.cited_by_count || 0,
+             lang: w.language === 'tr' ? 'tr' : 'en', dateOnly: true, src: 'search', rank: i };
+  });
+}
+
+async function runSearch(q, more) {
+  q = (q || '').trim();
+  if (!q) return;
+  const prev = more && state.search && state.search.q === q ? state.search : null;
+  const page = prev ? prev.page + 1 : 1;
+  state.search = { q, items: prev ? prev.items : [], total: prev ? prev.total : 0, page: page - 1, loading: true };
+  render();
+  try {
+    const d = JSON.parse(await fetchText(searchUrl(q, page), ACAD_TIMEOUT_MS));
+    const offset = prev ? prev.items.length : 0;
+    const fresh = parseWorks(d).map(it => ({ ...it, rank: it.rank + offset }));
+    const seen = new Set((prev ? prev.items : []).map(i => i.id));
+    const items = (prev ? prev.items : []).concat(fresh.filter(i => !seen.has(i.id)));
+    // Yayın yerlerinin etki değerleri: elimizde olmayanlar tek sorguyla alınır
+    const need = [...new Set(fresh.map(i => i.venueId).filter(v => v && !state.venues[v]))].slice(0, 50);
+    if (need.length) {
+      try {
+        const v = JSON.parse(await fetchText('https://api.openalex.org/sources?filter=openalex:' + need.join('|') +
+          '&per_page=50&select=id,summary_stats', ACAD_TIMEOUT_MS));
+        for (const r of v.results || []) state.venues[r.id.split('/').pop()] = { m: (r.summary_stats || {})['2yr_mean_citedness'] || 0, t: Date.now() };
+        save('venues', state.venues);
+      } catch {}
+    }
+    state.search = { q, items, total: (d.meta || {}).count || items.length, page, sort: serverSort() };
+  } catch (e) {
+    const quota = /HTTP 429/.test(e.message);
+    state.search = { q, items: prev ? prev.items : [], total: prev ? prev.total : 0, page: page - 1, err: quota
+      ? 'Bu internet bağlantısı için günlük ücretsiz arama hakkı doldu. Hak her gece 03:00\'te yenilenir.'
+      : 'Arama yapılamadı (' + (e.name === 'AbortError' ? 'zaman aşımı' : e.message) + '). Bağlantını kontrol edip tekrar dene.' };
+  }
+  render();
+}
+function closeSearch() {
+  state.search = null;
+  document.getElementById('search').value = '';
+  render();
+}
+
 /* Önem puanı: yayın yerinin etkisi + atıf sayısı + yenilik */
 function score(it) {
+  if (it.src === 'search') {
+    const v = state.venues[it.venueId];
+    return 1.2 * (v ? Math.log1p(v.m) : 0) + Math.log1p(it.cites || 0) + (it.core ? 0.5 : 0);
+  }
   const v = state.venues[it.venueId];
   const venue = v ? Math.log1p(v.m) : 0;
   const cites = Math.log1p(it.cites || 0);
@@ -403,11 +490,19 @@ function hhmm(t) {
 
 
 function visible(item) {
+  if (item.src === 'search') {
+    if (state.acadType !== 'all' && (item.vtype || '') !== state.acadType) return false;
+    const v = state.venues[item.venueId];
+    if (state.acadLevel === 'high' && !(v ? v.m >= HIGH_IMPACT : item.core)) return false;
+    if (state.lang !== 'all' && item.lang !== state.lang) return false;
+    return !(state.unreadOnly && state.read.has(item.id));
+  }
   const src = srcById[item.src];
   if (!src || src.cat !== state.cat) return false;
   if (src.cat === 'acad' ? !state.acadOn.has(src.id) : state.hidden.has(src.id)) return false;
   if (src.cat === 'acad' && src.field !== state.field) return false;
   if (src.cat === 'acad') {
+    if (PERIOD_DAYS[state.acadPeriod] && Date.now() - item.date > PERIOD_DAYS[state.acadPeriod] * 864e5) return false;
     if (state.acadType !== 'all' && (item.vtype || '') !== state.acadType) return false;
     if (state.acadLevel === 'high' && !((state.venues[item.venueId] || {}).m >= HIGH_IMPACT)) return false;
   }
@@ -420,20 +515,41 @@ function visible(item) {
 
 function render() {
   const list = document.getElementById('list');
-  const byScore = state.cat === 'acad' && state.acadSort === 'score';
-  const items = [...state.shown.values()].filter(visible)
-    .sort(byScore ? (a, b) => score(b) - score(a) : (a, b) => b.date - a.date);
+  const searching = state.cat === 'acad' && state.search;
+  const mode = state.cat !== 'acad' ? 'date'
+             : state.acadSort === 'relevance' && !searching ? 'score' : state.acadSort;
+  const byScore = mode !== 'date';
+  const order = { score: (a, b) => score(b) - score(a), date: (a, b) => b.date - a.date,
+                  cites: (a, b) => (b.cites || 0) - (a.cites || 0), relevance: (a, b) => a.rank - b.rank }[mode];
+  const items = (searching ? state.search.items : [...state.shown.values()]).filter(visible).sort(order);
   list.replaceChildren();
 
-  if (!items.length) {
+  if (searching) {
+    const info = document.createElement('div');
+    info.className = 'search-info';
+    const t = document.createElement('span');
+    const s = state.search;
+    t.textContent = s.loading ? '“' + s.q + '” OpenAlex\'te aranıyor…'
+      : s.err ? s.err
+      : '“' + s.q + '” için seçili süzgeçlerle OpenAlex\'te ' + (s.total || 0).toLocaleString('tr-TR') +
+        ' sonuç bulundu; ' + s.items.length + ' tanesi yüklendi.';
+    const close = document.createElement('button');
+    close.textContent = 'Aramayı kapat';
+    close.addEventListener('click', closeSearch);
+    info.append(t, close);
+    list.append(info);
+  }
+
+  if (!items.length && !(searching && (state.search.loading || state.search.err))) {
     const e = document.createElement('div');
     e.className = 'empty';
-    const noAcad = state.cat === 'acad' &&
+    const noAcad = !searching && state.cat === 'acad' &&
       !SOURCES.some(s => s.cat === 'acad' && s.field === state.field && state.acadOn.has(s.id));
     if (noAcad && !srcOpen) { srcOpen = true; save('srcOpen', true); applySrcToggle(true); }
     if (noAcad && document.body.classList.contains('compact')) setCompact(false);
     e.textContent = noAcad
       ? 'Bu alanda takip ettiğin alt başlık yok. Yukarıdaki alt başlıklardan takip etmek istediklerine tıkla; seçtiğin başlıkların makaleleri hemen yüklenir.'
+      : searching ? 'Seçili süzgeçlere uyan sonuç yok.'
       : state.loading ? 'Haberler getiriliyor…' : 'Gösterilecek haber yok.';
     list.append(e);
   }
@@ -448,7 +564,7 @@ function render() {
       list.append(h);
       lastDay = label;
     }
-    const src = srcById[it.src];
+    const src = it.src === 'search' ? SEARCH_SRC : srcById[it.src];
     const card = document.createElement('article');
     card.className = 'item' + (state.read.has(it.id) ? ' read' : '');
 
@@ -496,6 +612,14 @@ function render() {
       card.append(p);
     }
     list.append(card);
+  }
+
+  if (searching && !state.search.loading && state.search.items.length && state.search.items.length < state.search.total) {
+    const more = document.createElement('button');
+    more.className = 'more-results';
+    more.textContent = 'Daha fazla sonuç yükle';
+    more.addEventListener('click', () => runSearch(state.search.q, true));
+    list.append(more);
   }
 
   const bar = document.getElementById('newBar');
@@ -576,7 +700,8 @@ function setLang(l) {
   save('lang', l);
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   renderChips();
-  render();
+  if (state.cat === 'acad' && state.search && !state.search.loading) runSearch(state.search.q);
+  else render();
 }
 
 function setCat(c) {
@@ -587,6 +712,8 @@ function setCat(c) {
     { tech: 'Teknoloji Akışı', sci: 'Bilim Akışı', acad: 'Akademi Akışı' }[c];
   document.getElementById('fieldRow').style.display = c === 'acad' ? '' : 'none';
   document.getElementById('acadFilters').style.display = c === 'acad' ? '' : 'none';
+  document.getElementById('oaSearch').style.display = c === 'acad' ? '' : 'none';
+  searchBox.placeholder = c === 'acad' ? 'Konu ara (Enter: tüm OpenAlex\'te ara)…' : 'Haberlerde ara…';
   document.getElementById('interval').style.display = c === 'acad' ? 'none' : '';
   document.getElementById('acadInterval').style.display = c === 'acad' ? '' : 'none';
   applySrcToggle(srcOpen);
@@ -604,7 +731,10 @@ function setField(f) {
 
 document.querySelectorAll('#cats button').forEach(b => b.addEventListener('click', () => setCat(b.dataset.cat)));
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-document.getElementById('search').addEventListener('input', render);
+const searchBox = document.getElementById('search');
+searchBox.addEventListener('input', () => { if (!(state.cat === 'acad' && state.search)) render(); });
+searchBox.addEventListener('keydown', e => { if (e.key === 'Enter' && state.cat === 'acad') runSearch(searchBox.value); });
+document.getElementById('oaSearch').addEventListener('click', () => runSearch(searchBox.value));
 document.getElementById('newBar').addEventListener('click', showPending);
 document.getElementById('refreshBtn').addEventListener('click', () => refresh(false, true));
 
@@ -620,10 +750,17 @@ intervalSel.addEventListener('change', () => {
   scheduleNext();
 });
 
-for (const [id, key] of [['acadSort', 'acadSort'], ['acadType', 'acadType'], ['acadLevel', 'acadLevel']]) {
+for (const [id, key] of [['acadSort', 'acadSort'], ['acadType', 'acadType'], ['acadLevel', 'acadLevel'], ['acadPeriod', 'acadPeriod']]) {
   const el = document.getElementById(id);
   el.value = state[key];
-  el.addEventListener('change', () => { state[key] = el.value; save(key, el.value); render(); });
+  el.addEventListener('change', () => {
+    state[key] = el.value;
+    save(key, el.value);
+    const s = state.cat === 'acad' && state.search;
+    // Önem ve ilgililik sıralaması gelen sonuçlar üzerinde yapılır; yeni arama hakkı harcanmaz
+    if (s && !s.loading && !(key === 'acadSort' && s.sort === serverSort())) runSearch(s.q);
+    else render();
+  });
 }
 
 const acadSel = document.getElementById('acadInterval');
@@ -649,6 +786,13 @@ srcToggle.addEventListener('click', () => {
 });
 
 /* Telefonda yer açmak için: sadece konu sekmeleri kalır, diğer satırlar gizlenir */
+const aboutToggle = document.getElementById('aboutToggle');
+aboutToggle.addEventListener('click', () => {
+  const box = document.getElementById('about');
+  box.hidden = !box.hidden;
+  aboutToggle.classList.toggle('on', !box.hidden);
+});
+
 const moreToggle = document.getElementById('moreToggle');
 function setCompact(on) {
   document.body.classList.toggle('compact', on);

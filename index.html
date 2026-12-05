@@ -61,7 +61,14 @@
   .meta .src.en { color: var(--en); }
   .sum { font-size: 14px; color: var(--muted); margin-top: 4px; }
   .empty { text-align: center; color: var(--muted); padding: 50px 0; }
-  #moreToggle { margin-left: auto; }
+  .more-results { display: block; margin: 12px auto 30px; }
+  .search-info { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+                 margin: 14px 0 6px; font-size: 14px; color: var(--muted); }
+  #aboutToggle { margin-left: auto; }
+  .about { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+           padding: 4px 14px; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+  .about strong { color: var(--text); }
+  .about a { color: var(--accent); }
   .compact .extra { display: none !important; }
   .compact .cats-row { padding-top: 10px; }
   /* Telefon yatay çevrildiğinde üst kısım ekranı kaplamasın: sabit kalmaz, kaydırınca yukarı çıkar */
@@ -91,7 +98,14 @@
         <button data-cat="sci">Bilim</button>
         <button data-cat="acad">Akademi</button>
       </span>
+      <button id="aboutToggle" title="Uygulama hakkında">Hakkında</button>
       <button id="moreToggle" title="Diğer seçenekleri göster/gizle"></button>
+    </div>
+    <div id="about" class="about" hidden>
+      <p><strong>Teknoloji Akışı</strong>, teknoloji, bilim ve akademi alanlarındaki haberleri ve yayınları tek sayfada toplayan, kâr amacı gütmeyen kişisel bir projedir.</p>
+      <p>Okundu işaretlerin, takip ettiğin başlıklar ve ayarların yalnızca kendi tarayıcında saklanır; hiçbir kişisel veri toplanmaz ya da paylaşılmaz. Akademi aramaları doğrudan senin bağlantından OpenAlex'e gönderilir.</p>
+      <p>Haber ve yayınların tüm hakları yayıncılarına aittir; bağlantılar seni her zaman orijinal kaynağa götürür.</p>
+      <p>Kaynak kod: <a href="https://github.com/beratdogan010/teknoloji-akisi" target="_blank" rel="noopener noreferrer">github.com/beratdogan010/teknoloji-akisi</a></p>
     </div>
     <div class="controls extra" id="fieldRow">
       <span class="tabs" id="fields"></span>
@@ -100,6 +114,14 @@
       <select id="acadSort" title="Sıralama">
         <option value="score">Önem sırasına göre</option>
         <option value="date">En yeni önce</option>
+        <option value="cites">En çok atıf alan</option>
+        <option value="relevance">Aramaya en uygun (sadece aramada)</option>
+      </select>
+      <select id="acadPeriod" title="Yayın dönemi">
+        <option value="all">Tüm yıllar</option>
+        <option value="1y">Son 1 yıl</option>
+        <option value="5y">Son 5 yıl</option>
+        <option value="10y">Son 10 yıl</option>
       </select>
       <select id="acadType" title="Yayın türü">
         <option value="all">Tüm yayın türleri</option>
@@ -119,6 +141,7 @@
         <button data-lang="en">İngilizce</button>
       </span>
       <input type="search" id="search" placeholder="Haberlerde ara…">
+      <button id="oaSearch" title="Yazdığın konuyu OpenAlex'in tamamında ara">OpenAlex'te ara</button>
       <label class="status"><input type="checkbox" id="unreadOnly"> Sadece okunmamış</label>
       <select id="acadInterval" title="Akademi güncelleme sıklığı">
         <option value="60">1 saat</option>
