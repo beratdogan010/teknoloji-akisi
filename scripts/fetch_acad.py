@@ -24,6 +24,7 @@ REFRESH_HOURS = 8
 ARXIV_SOURCE = "S4306400194"
 KEEP_TOP = 30      # alt başlık başına en önemli kayıt sayısı
 KEEP_NEW = 30      # alt başlık başına en yeni kayıt sayısı
+KEEP_TR = 15       # alt başlık başına en yeni Türkçe kayıt sayısı (puanları düşük kaldığı için ayrıca tutulur)
 MAX_AGE_DAYS = 370
 
 session = requests.Session()
@@ -32,10 +33,10 @@ session.headers["User-Agent"] = "teknoloji-akisi (https://github.com/beratdogan0
 
 def get(path, params):
     params = dict(params, api_key=KEY) if KEY else params
-    for attempt in range(4):
+    for attempt in range(6):
         resp = session.get(API + path, params=params, timeout=40)
-        if resp.status_code == 429 and attempt < 3:
-            time.sleep(2 * (attempt + 1))
+        if resp.status_code == 429 and attempt < 5:
+            time.sleep(3 * 2 ** attempt)   # 3, 6, 12, 24, 48 saniye
             continue
         resp.raise_for_status()
         return resp.json()
@@ -143,7 +144,7 @@ def main():
         print("Uyarı: OPENALEX_API_KEY tanımlı değil, anahtarsız kota çok düşüktür.")
     sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"]
     sources = [s for s in sources if s["cat"] == "acad"]
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(collect, sources))
 
     now_ms = time.time() * 1000
@@ -155,7 +156,8 @@ def main():
         items = [it for it in items if now_ms - it["date"] <= MAX_AGE_DAYS * 864e5]
         best = sorted(items, key=lambda it: score(it, venues, now_ms), reverse=True)[:KEEP_TOP]
         newest = sorted(items, key=lambda it: it["date"], reverse=True)[:KEEP_NEW]
-        keep = {it["link"]: it for it in best + newest}
+        turkish = sorted((it for it in items if it["lang"] == "tr"), key=lambda it: it["date"], reverse=True)[:KEEP_TR]
+        keep = {it["link"]: it for it in best + newest + turkish}
         if keep:
             out_sources[sid] = {"ok": True, "items": list(keep.values())}
             used_venues.update(it["venueId"] for it in keep.values() if it["venueId"])
