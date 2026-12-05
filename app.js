@@ -1,6 +1,8 @@
 /* Çalışma ortamı: eklenti (haberler sitelerden doğrudan çekilir) ya da web (GitHub'da toplanan data/feeds.json okunur) */
 const IS_EXT = /^(chrome|moz)-extension:$/.test(location.protocol);
 const IS_HOSTED = !IS_EXT && /^https?:$/.test(location.protocol);
+/* Akademi verisi GitHub'daki görev tarafından API anahtarıyla toplanır; tarayıcılar OpenAlex'e istek göndermez */
+const ACAD_DATA_URL = IS_HOSTED ? 'data/acad.json' : 'https://beratdogan010.github.io/teknoloji-akisi/data/acad.json';
 
 let FIELDS = [], SOURCES = [], srcById = {};
 /* Beslemeyi tarayıcının okuyabileceği biçime çeviren ücretsiz servisler */
@@ -9,10 +11,9 @@ const RSS2JSON = u => 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeUR
 
 const MAX_AGE_MS = 3 * 24 * 3600 * 1000;
 const ACAD_MAX_AGE_MS = 370 * 24 * 3600 * 1000;  // konferanslar yılda bir yapıldığı için önemli bildiriler son 1 yıldan seçiliyor
-const TOP_WINDOW_DAYS = 180;                       // "önemli" makalelerin arandığı dönem
 const HIGH_IMPACT = 4;                             // yüksek etkili yayın yeri eşiği (2 yıllık ortalama atıf)
 const maxAge = srcId => (srcById[srcId] && srcById[srcId].cat === 'acad') ? ACAD_MAX_AGE_MS : MAX_AGE_MS;
-const MAX_ITEMS = 1000;   // konu başına
+const MAX_ITEMS = 1000;   // konu başına (akademide takip edilen her alt başlık için ayrıca 60)
 const PER_SOURCE = 20;
 const CONCURRENCY = 10;
 const TIMEOUT_MS = 12000;
@@ -96,73 +97,7 @@ async function fetchVia(key, url, parser, isRss) {
 }
 
 async function fetchSource(src) {
-  if (src.type !== 'acad') return fetchVia(src.id, src.url, t => parse(src, t), src.type === 'rss');
-  const kinds = ['new', 'top', 'conf', 'pre'];
-  if (!src.q && !src.sel.startsWith('f')) kinds.push('tr');
-  const res = await Promise.allSettled(kinds.map(k => fetchOpenAlex(src, k)));
-  const items = res.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
-  if (!items.length) {
-    const fail = res.find(r => r.status === 'rejected');
-    throw fail ? fail.reason : new Error('Boş içerik');
-  }
-  return items;
-}
-
-/* OpenAlex tarayıcıdan doğrudan erişilebilir. Her alt başlık için dört sorgu:
-   new: en yeni İngilizce dergi ve konferans yayınları, top: son 6 ayın en çok atıf alan yayınları,
-   conf: son 1 yılın en çok atıf alan konferans bildirileri, pre: arXiv ön baskıları, tr: Türkçe yayınlar */
-const ARXIV_SOURCE = 'S4306400194';
-const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
-function oaUrl(src, kind) {
-  const f = [src.sel.startsWith('f') ? 'primary_topic.field.id:' + src.sel.slice(1)
-                                     : 'primary_topic.subfield.id:' + src.sel,
-             'to_publication_date:' + isoDay(Date.now())];
-  let sort = 'publication_date:desc', n = 20;
-  if (kind === 'pre') f.push('primary_location.source.id:' + ARXIV_SOURCE);
-  else {
-    f.push('language:' + (kind === 'tr' ? 'tr' : 'en'), 'type:article|conference-paper',
-           'primary_location.source.type:' + (kind === 'conf' ? 'conference' : 'journal|conference'));
-    if (kind === 'top' || kind === 'conf') {
-      f.push('from_publication_date:' + isoDay(Date.now() - (kind === 'conf' ? 365 : TOP_WINDOW_DAYS) * 864e5));
-      sort = 'cited_by_count:desc';
-      n = kind === 'conf' ? 20 : 30;
-    }
-  }
-  if (src.q && kind !== 'tr') f.push('title_and_abstract.search:' + encodeURIComponent(src.q));
-  return 'https://api.openalex.org/works?filter=' + f.join(',') + '&sort=' + sort + '&per_page=' + n +
-         '&select=id,doi,title,publication_date,cited_by_count,primary_location,abstract_inverted_index';
-}
-async function fetchOpenAlex(src, kind) {
-  const items = parseOpenAlex(await fetchText(oaUrl(src, kind), ACAD_TIMEOUT_MS));
-  return items.map(i => kind === 'pre'
-    ? { ...i, lang: 'en', venue: 'arXiv ön baskı', vtype: 'preprint' }
-    : { ...i, lang: kind === 'tr' ? 'tr' : 'en' });
-}
-
-/* Yayın yerlerinin etki değerleri (son 2 yılda makale başına ortalama atıf) toplu alınır ve 30 gün saklanır */
-const venueQueue = new Set();
-async function ensureVenues() {
-  const now = Date.now();
-  const need = new Set();
-  for (const it of [...state.shown.values(), ...state.pending.values()]) {
-    const v = it.venueId && state.venues[it.venueId];
-    if (it.venueId && !venueQueue.has(it.venueId) && (!v || now - v.t > 30 * 864e5)) need.add(it.venueId);
-  }
-  const ids = [...need];
-  ids.forEach(id => venueQueue.add(id));
-  for (let i = 0; i < ids.length; i += 50) {
-    const chunk = ids.slice(i, i + 50);
-    try {
-      const d = JSON.parse(await fetchText('https://api.openalex.org/sources?filter=openalex:' + chunk.join('|') +
-        '&per_page=50&select=id,summary_stats', ACAD_TIMEOUT_MS));
-      for (const r of d.results || []) {
-        const st = r.summary_stats || {};
-        state.venues[r.id.split('/').pop()] = { m: st['2yr_mean_citedness'] || 0, t: now };
-      }
-    } catch {}
-    chunk.forEach(id => venueQueue.delete(id));
-  }
-  if (ids.length) { save('venues', state.venues); render(); }
+  return fetchVia(src.id, src.url, t => parse(src, t), src.type === 'rss');
 }
 
 /* Önem puanı: yayın yerinin etkisi + atıf sayısı + yenilik */
@@ -172,31 +107,6 @@ function score(it) {
   const cites = Math.log1p(it.cites || 0);
   const fresh = Math.exp(-(Date.now() - it.date) / (60 * 864e5));
   return 1.2 * venue + cites + 1.5 * fresh + (it.core ? 0.5 : 0);
-}
-
-function parseOpenAlex(text) {
-  const d = JSON.parse(text);
-  return (d.results || []).map(w => {
-    let abs = '';
-    if (w.abstract_inverted_index) {
-      const words = [];
-      for (const [word, pos] of Object.entries(w.abstract_inverted_index)) for (const p of pos) words[p] = word;
-      abs = words.filter(Boolean).join(' ');
-    }
-    const loc = w.primary_location || {};
-    return {
-      title: plain(w.title || ''),
-      link: w.doi || loc.landing_page_url || w.id,
-      date: toTime(w.publication_date),
-      summary: plain(abs),
-      venue: loc.source ? loc.source.display_name : '',
-      venueId: loc.source ? loc.source.id.split('/').pop() : '',
-      vtype: loc.source ? loc.source.type : '',
-      core: !!(loc.source && loc.source.is_core),
-      cites: w.cited_by_count || 0,
-      dateOnly: true
-    };
-  });
 }
 
 async function runPool(list, n, fn) {
@@ -341,7 +251,6 @@ async function loadSource(src, direct) {
   }
   renderChips();
   if (direct) render();
-  if (src.type === 'acad') ensureVenues();
 }
 
 /* Web sürümü: GitHub'daki görevin topladığı hazır dosyayı okur */
@@ -364,6 +273,38 @@ async function loadFeedsJson(direct) {
   if (direct) render();
 }
 
+/* Akademi: hazır dosyadan yalnızca takip edilen alt başlıklar eklenir; dosya bellekte tutulur,
+   yeni bir alt başlık takibe alınınca yeniden indirilmeden eklenir */
+async function getAcadData(force) {
+  if (!state.acadData || force) {
+    state.acadData = JSON.parse(await fetchText(ACAD_DATA_URL + '?t=' + Date.now(), ACAD_TIMEOUT_MS));
+    state.lastAcad = Date.now();
+    save('lastAcad', state.lastAcad);
+    Object.assign(state.venues, Object.fromEntries(
+      Object.entries(state.acadData.venues || {}).map(([id, m]) => [id, { m, t: Date.now() }])));
+    save('venues', state.venues);
+  }
+  return state.acadData;
+}
+async function loadAcad(srcs, direct, force) {
+  if (!srcs.length) return;
+  for (const src of srcs) state.srcStatus[src.id] = { s: 'loading' };
+  renderChips();
+  try {
+    const d = await getAcadData(force);
+    for (const src of srcs) {
+      const r = d.sources[src.id];
+      if (!r || !r.ok) { state.srcStatus[src.id] = { s: 'err', msg: r ? r.err : 'Veri yok' }; continue; }
+      state.srcStatus[src.id] = { s: 'ok', n: addItems(src, r.items.map(i => ({ ...i, dateOnly: true })), direct) };
+    }
+    state.acadTime = Date.parse(d.generated);
+  } catch (e) {
+    for (const src of srcs) state.srcStatus[src.id] = { s: 'err', msg: 'Akademi dosyası okunamadı' };
+  }
+  renderChips();
+  if (direct) render();
+}
+
 const acadDue = () => Date.now() - state.lastAcad >= state.acadInterval * 60000;
 
 /* initial: sayfa ilk açıldı, haberler doğrudan eklenir. force: Yenile düğmesi, akademi de beklemeden güncellenir. */
@@ -373,10 +314,12 @@ async function refresh(initial, force) {
   updateStatus();
 
   const withAcad = force || acadDue();
-  const list = SOURCES.filter(s => s.cat === 'acad' ? withAcad && state.acadOn.has(s.id) : !IS_HOSTED);
+  const list = IS_HOSTED ? [] : SOURCES.filter(s => s.cat !== 'acad');
+  const acad = withAcad ? SOURCES.filter(s => s.cat === 'acad' && state.acadOn.has(s.id)) : [];
   await Promise.all([
     IS_HOSTED ? loadFeedsJson(initial) : null,
-    runPool(list, CONCURRENCY, src => loadSource(src, initial))
+    runPool(list, CONCURRENCY, src => loadSource(src, initial)),
+    loadAcad(acad, initial, withAcad)
   ]);
   if (withAcad && state.acadOn.size) {
     state.lastAcad = Date.now();
@@ -397,9 +340,11 @@ function prune() {
   for (const i of state.shown.values()) {
     const src = srcById[i.src];
     if (!src || now - i.date > maxAge(i.src)) continue;
+    if (src.cat === 'acad' && !state.acadOn.has(src.id)) continue;   // takipten çıkarılan alt başlıklar
     (byCat[src.cat] = byCat[src.cat] || []).push(i);
   }
-  const arr = Object.values(byCat).flatMap(l => l.sort((a, b) => b.date - a.date).slice(0, MAX_ITEMS));
+  const cap = cat => cat === 'acad' ? Math.max(MAX_ITEMS, 60 * state.acadOn.size) : MAX_ITEMS;
+  const arr = Object.entries(byCat).flatMap(([cat, l]) => l.sort((a, b) => b.date - a.date).slice(0, cap(cat)));
   state.shown = new Map(arr.map(i => [i.id, i]));
 }
 
@@ -582,7 +527,7 @@ function renderChips() {
     b.addEventListener('click', () => {
       if (acad) {
         if (state.acadOn.has(src.id)) state.acadOn.delete(src.id);
-        else { state.acadOn.add(src.id); loadSource(src, true).then(() => { prune(); persist(); }); }
+        else { state.acadOn.add(src.id); loadAcad([src], true, false).then(() => { prune(); persist(); }); }
         save('acadOn', [...state.acadOn]);
       } else {
         state.hidden.has(src.id) ? state.hidden.delete(src.id) : state.hidden.add(src.id);
@@ -605,7 +550,9 @@ function updateStatus() {
             ' · sonraki ' + (left < 1 ? '1 dk içinde' : left + ' dk sonra');
   if (state.cat === 'acad') {
     const aLeft = Math.max(0, Math.ceil((state.lastAcad + state.acadInterval * 60000 - Date.now()) / 60000));
-    txt = (state.lastAcad ? 'Akademi son güncelleme ' + hhmm(state.lastAcad) : 'Akademi henüz güncellenmedi') +
+    const when = t => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    txt = (state.acadTime ? 'Akademi verisi ' + when(state.acadTime) + ' itibarıyla · ' : '') +
+          (state.lastAcad ? 'son kontrol ' + hhmm(state.lastAcad) : 'henüz kontrol edilmedi') +
           ' · sonraki en geç ' + (aLeft + left) + ' dk sonra';
   }
   el.textContent = txt;
