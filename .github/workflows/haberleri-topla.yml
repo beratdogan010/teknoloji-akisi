@@ -1,9 +1,14 @@
 name: Haberleri topla
 
+# Yarım saatte bir haberleri, 8 saatte bir akademik yayınları toplar ve sayfayı yeniden yayımlar.
+# Toplanan dosya depoya kaydedilmez, sadece yayına konur; böylece depo şişmez.
+
 on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: write
@@ -28,20 +33,28 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Bagimliliklari kur
+      - name: Bağımlılıkları kur
         run: pip install feedparser requests
 
       - name: Beslemeleri topla
         run: python scripts/fetch_feeds.py
 
-      - name: Gorevi acik tut
+      - name: Akademik yayınları topla
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          FORCE_ACAD: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: python scripts/fetch_acad.py
+
+      # GitHub, 60 gün boyunca depoda değişiklik olmazsa zamanlanmış görevleri durdurur.
+      # Günde bir kez küçük bir tarih dosyası güncellenerek görev açık tutulur.
+      - name: Görevi açık tut
         run: |
           date -u +%F > son-calisma.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add son-calisma.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Gunluk calisma kaydi"
+            git commit -m "Günlük çalışma kaydı"
             git push
           fi
 
