@@ -29,10 +29,18 @@ MAX_AGE_DAYS = 370
 
 session = requests.Session()
 session.headers["User-Agent"] = "teknoloji-akisi (https://github.com/beratdogan010/teknoloji-akisi)"
+if KEY:
+    # Anahtar adres yerine başlıkta gönderilir; böylece hata mesajlarına ve kayıtlara hiçbir zaman girmez
+    session.headers["Authorization"] = "Bearer " + KEY
+
+
+def err_text(exc):
+    """Hata mesajını adres ve parametre içermeyecek şekilde kısaltır."""
+    resp = getattr(exc, "response", None)
+    return f"HTTP {resp.status_code}" if resp is not None else type(exc).__name__
 
 
 def get(path, params):
-    params = dict(params, api_key=KEY) if KEY else params
     for attempt in range(6):
         resp = session.get(API + path, params=params, timeout=40)
         if resp.status_code == 429 and attempt < 5:
@@ -93,7 +101,7 @@ def collect(src):
             for it in query(src, kind):
                 items.setdefault(it["link"], it)
         except Exception as exc:
-            errors.append(f"{kind}: {type(exc).__name__}: {str(exc)[:100]}")
+            errors.append(f"{kind}: {err_text(exc)}")
     return src["id"], list(items.values()), errors
 
 
@@ -114,7 +122,7 @@ def fetch_venues(ids):
             for r in data.get("results", []):
                 venues[r["id"].rsplit("/", 1)[-1]] = round((r.get("summary_stats") or {}).get("2yr_mean_citedness") or 0, 2)
         except Exception as exc:
-            print("Yayın yeri bilgisi alınamadı:", exc)
+            print("Yayın yeri bilgisi alınamadı:", err_text(exc))
     return venues
 
 
@@ -133,7 +141,7 @@ def live_is_fresh():
             print(f"Akademi verisi {age} önce toplanmış, yeniden kullanılıyor.")
             return True
     except Exception as exc:
-        print("Yayındaki akademi dosyası okunamadı:", exc)
+        print("Yayındaki akademi dosyası okunamadı:", err_text(exc))
     return False
 
 
