@@ -708,7 +708,7 @@ function setCompact(on) {
   moreToggle.textContent = on ? 'Seçenekler ▾' : 'Seçenekler ▴';
   save('compact', on);
 }
-setCompact(load('compact', window.innerWidth < 700));
+setCompact(load('compact', window.innerWidth < 700 || window.innerHeight < 520));
 moreToggle.addEventListener('click', () => setCompact(!document.body.classList.contains('compact')));
 
 setInterval(updateTimes, 60000);

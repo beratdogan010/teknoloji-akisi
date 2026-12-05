@@ -840,7 +840,7 @@
    "type": "acad",
    "name": "Makine Öğrenmesi",
    "sel": "1702",
-   "q": "\"machine learning\" OR \"deep learning\" OR \"neural network\""
+   "q": "\"machine learning\" OR \"statistical learning\" OR \"neural network\""
   },
   {
    "id": "cs_cv",
@@ -951,6 +951,106 @@
    "name": "Bilgisayar Bilimi Uygulamaları",
    "sel": "1706",
    "q": ""
+  },
+  {
+   "id": "cs_dl",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Derin Öğrenme",
+   "sel": "1702",
+   "q": "\"deep learning\" OR \"deep neural network\" OR transformer OR \"convolutional neural network\""
+  },
+  {
+   "id": "cs_llm",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Büyük Dil Modelleri ve Üretken YZ",
+   "sel": "f17",
+   "q": "\"large language model\" OR LLM OR \"generative AI\" OR \"diffusion model\""
+  },
+  {
+   "id": "cs_rl",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Pekiştirmeli Öğrenme",
+   "sel": "f17",
+   "q": "\"reinforcement learning\""
+  },
+  {
+   "id": "cs_acc",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Yapay Zekâ Hızlandırıcıları",
+   "sel": "f17",
+   "q": "\"neural network accelerator\" OR \"deep learning accelerator\" OR \"AI accelerator\" OR NPU OR TPU OR \"systolic array\""
+  },
+  {
+   "id": "cs_vlsi",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "VLSI ve Tasarım Otomasyonu (EDA)",
+   "sel": "1708|2208",
+   "q": "VLSI OR \"physical design\" OR \"logic synthesis\" OR \"electronic design automation\" OR \"placement and routing\""
+  },
+  {
+   "id": "cs_hwsec",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Donanım Güvenliği",
+   "sel": "1708|2208|1710",
+   "q": "\"side-channel\" OR \"hardware trojan\" OR \"hardware security\" OR \"physical unclonable\" OR \"fault injection\""
+  },
+  {
+   "id": "cs_qc",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Kuantum Hesaplama",
+   "sel": "f17",
+   "q": "\"quantum computing\" OR \"quantum algorithm\" OR \"quantum circuit\" OR qubit"
+  },
+  {
+   "id": "cs_os",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "İşletim Sistemleri ve Derleyiciler",
+   "sel": "f17",
+   "q": "\"operating system\" OR compiler OR \"Linux kernel\" OR hypervisor"
+  },
+  {
+   "id": "cs_iot",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Nesnelerin İnterneti ve Uç Bilişim",
+   "sel": "f17",
+   "q": "\"Internet of Things\" OR IoT OR \"edge computing\" OR TinyML"
+  },
+  {
+   "id": "cs_bc",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Blokzincir",
+   "sel": "f17",
+   "q": "blockchain OR \"smart contract\""
   },
   {
    "id": "ee_gen",

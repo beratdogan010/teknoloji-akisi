@@ -33,7 +33,7 @@
   .controls input[type=search] { flex: 1; min-width: 180px; }
   .tabs button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
   .cats button { font-size: 16px; font-weight: 600; padding: 6px 16px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 12px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 12px; max-height: 40vh; overflow-y: auto; }
   .chips.closed { display: none; }
   .chip { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; }
   .chip.off { opacity: .4; text-decoration: line-through; }
@@ -64,6 +64,11 @@
   #moreToggle { margin-left: auto; }
   .compact .extra { display: none !important; }
   .compact .cats-row { padding-top: 10px; }
+  /* Telefon yatay çevrildiğinde üst kısım ekranı kaplamasın: sabit kalmaz, kaydırınca yukarı çıkar */
+  @media (max-height: 520px) {
+    header { position: static; }
+    .chips { max-height: none; }
+  }
   @media (max-width: 600px) {
     .wrap { padding: 0 10px; }
     .cats button { font-size: 14px; padding: 5px 10px; }
