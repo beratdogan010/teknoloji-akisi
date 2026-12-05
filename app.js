@@ -37,7 +37,7 @@ const state = {
   lang: load('lang', 'all'),
   field: load('field', 'cs'),
   unreadOnly: load('unreadOnly', false),
-  interval: load('interval', 10),
+  interval: IS_HOSTED ? 15 : 10,                  // otomatik güncelleme (dk): web 15, eklenti 10
   srcStatus: {},
   lastUpdate: null,
   nextUpdate: null,
@@ -49,7 +49,7 @@ const state = {
   acadLevel: load('acadLevel', 'all'),
   acadPeriod: load('acadPeriod', 'all'),          // all, 1y, 5y, 10y            // all, high
   venues: load('venues', {}),                     // yayın yerlerinin etki değerleri
-  acadInterval: load('acadInterval', 240),        // akademi güncelleme sıklığı (dk)
+  acadInterval: 60,                               // akademi dosyası saatte bir kontrol edilir (dk)
   lastAcad: load('lastAcad', 0)
 };
 
@@ -668,18 +668,10 @@ function updateStatus() {
   const el = document.getElementById('status');
   if (state.loading) { el.textContent = 'Güncelleniyor…'; return; }
   if (!state.lastUpdate) { el.textContent = ''; return; }
-  const left = Math.max(0, Math.round((state.nextUpdate - Date.now()) / 60000));
-  let txt = (IS_HOSTED && state.dataTime ? 'Haberler ' + hhmm(state.dataTime) + ' itibarıyla · ' : '') +
-            'Son güncelleme ' + hhmm(state.lastUpdate) +
-            ' · sonraki ' + (left < 1 ? '1 dk içinde' : left + ' dk sonra');
-  if (state.cat === 'acad') {
-    const aLeft = Math.max(0, Math.ceil((state.lastAcad + state.acadInterval * 60000 - Date.now()) / 60000));
-    const when = t => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-    txt = (state.acadTime ? 'Akademi verisi ' + when(state.acadTime) + ' itibarıyla · ' : '') +
-          (state.lastAcad ? 'son kontrol ' + hhmm(state.lastAcad) : 'henüz kontrol edilmedi') +
-          ' · sonraki en geç ' + (aLeft + left) + ' dk sonra';
-  }
-  el.textContent = txt;
+  const when = t => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  el.textContent = state.cat === 'acad'
+    ? (state.acadTime ? 'Akademi verisi ' + when(state.acadTime) : 'Akademi verisi bekleniyor')
+    : 'Son güncelleme ' + hhmm(state.lastUpdate);
 }
 
 function timeText(t, dateOnly) {
@@ -713,9 +705,7 @@ function setCat(c) {
   document.getElementById('fieldRow').style.display = c === 'acad' ? '' : 'none';
   document.getElementById('acadFilters').style.display = c === 'acad' ? '' : 'none';
   document.getElementById('oaSearch').style.display = c === 'acad' ? '' : 'none';
-  searchBox.placeholder = c === 'acad' ? 'Konu ara (Enter: tüm OpenAlex\'te ara)…' : 'Haberlerde ara…';
-  document.getElementById('interval').style.display = c === 'acad' ? 'none' : '';
-  document.getElementById('acadInterval').style.display = c === 'acad' ? '' : 'none';
+  searchBox.placeholder = c === 'acad' ? 'Konu ara (Enter)…' : 'Haberlerde ara…';
   applySrcToggle(srcOpen);
   renderChips();
   render();
@@ -742,14 +732,6 @@ const unread = document.getElementById('unreadOnly');
 unread.checked = state.unreadOnly;
 unread.addEventListener('change', () => { state.unreadOnly = unread.checked; save('unreadOnly', unread.checked); render(); });
 
-const intervalSel = document.getElementById('interval');
-intervalSel.value = String(state.interval);
-intervalSel.addEventListener('change', () => {
-  state.interval = +intervalSel.value;
-  save('interval', state.interval);
-  scheduleNext();
-});
-
 for (const [id, key] of [['acadSort', 'acadSort'], ['acadType', 'acadType'], ['acadLevel', 'acadLevel'], ['acadPeriod', 'acadPeriod']]) {
   const el = document.getElementById(id);
   el.value = state[key];
@@ -763,19 +745,12 @@ for (const [id, key] of [['acadSort', 'acadSort'], ['acadType', 'acadType'], ['a
   });
 }
 
-const acadSel = document.getElementById('acadInterval');
-acadSel.value = String(state.acadInterval);
-acadSel.addEventListener('change', () => {
-  state.acadInterval = +acadSel.value;
-  save('acadInterval', state.acadInterval);
-  updateStatus();
-});
-
 const srcToggle = document.getElementById('srcToggle');
 function applySrcToggle(open) {
   document.getElementById('chips').classList.toggle('closed', !open);
   const what = state.cat === 'acad' ? 'Alt başlıkları' : 'Kaynakları';
   srcToggle.textContent = what + (open ? ' gizle' : ' göster');
+  srcToggle.classList.toggle('on', open);
 }
 let srcOpen = load('srcOpen', false);
 applySrcToggle(srcOpen);
@@ -796,7 +771,7 @@ aboutToggle.addEventListener('click', () => {
 const moreToggle = document.getElementById('moreToggle');
 function setCompact(on) {
   document.body.classList.toggle('compact', on);
-  moreToggle.textContent = on ? 'Seçenekler ▾' : 'Seçenekler ▴';
+  moreToggle.classList.toggle('on', !on);
   save('compact', on);
 }
 setCompact(load('compact', window.innerWidth < 700 || window.innerHeight < 520));

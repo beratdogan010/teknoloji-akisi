@@ -21,21 +21,44 @@
          font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   header { position: sticky; top: 0; z-index: 5; background: var(--bg);
            border-bottom: 1px solid var(--line); }
-  .wrap { max-width: 780px; margin: 0 auto; padding: 0 16px; }
-  .top { display: flex; align-items: center; gap: 12px; padding: 14px 0 10px; flex-wrap: wrap; }
-  h1 { font-size: 20px; margin: 0; flex: 1; }
-  .status { font-size: 13px; color: var(--muted); }
-  button, select, input { font: inherit; color: var(--text); background: var(--card);
-         border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
-  button { cursor: pointer; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+  button, select, input { font: inherit; font-size: 14px; color: var(--text); background: var(--card);
+         border: 1px solid var(--line); border-radius: 8px; height: 36px; padding: 0 12px; }
+  button { cursor: pointer; white-space: nowrap; }
   button:hover { border-color: var(--muted); }
-  .controls { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 10px; align-items: center; }
-  .controls input[type=search] { flex: 1; min-width: 180px; }
-  .tabs button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .cats button { font-size: 16px; font-weight: 600; padding: 6px 16px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 12px; max-height: 40vh; overflow-y: auto; }
+  button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+  select { padding-right: 6px; min-width: 0; }
+
+  /* Üst çubuk: akış sekmeleri solda, işlemler sağda; her zaman görünür */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; }
+  .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .icon-btn .ico { font-size: 15px; line-height: 1; }
+
+  /* Bölümlü düğme grubu */
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px;
+         background: var(--card); gap: 2px; }
+  .seg button { border: none; background: transparent; border-radius: 7px; height: 32px; }
+  .seg button.on { background: var(--text); color: var(--bg); }
+  .seg.cats button { font-size: 15px; font-weight: 600; padding: 0 16px; }
+  .seg.small button { height: 28px; padding: 0 10px; font-size: 13.5px; }
+
+  /* Seçenekler paneli: her satır aynı boşluk ve hizada */
+  .panel { display: grid; gap: 10px; padding-bottom: 12px; }
+  .headline { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  .status { font-size: 13px; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .scroll-x { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .scroll-x .seg { flex-shrink: 0; }
+  .search-row input { flex: 1; min-width: 0; padding: 0 12px; }
+  .filters { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+  .check input { height: auto; }
+  .push-right { margin-left: auto; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; max-height: 40vh; overflow-y: auto; }
   .chips.closed { display: none; }
-  .chip { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; }
+  .chip { font-size: 12.5px; height: 28px; padding: 0 10px; border-radius: 999px; }
   .chip.off { opacity: .4; text-decoration: line-through; }
   .chip.acad.off { opacity: .75; text-decoration: none; }
   .chip.acad.off .dot { display: none; }
@@ -64,100 +87,109 @@
   .more-results { display: block; margin: 12px auto 30px; }
   .search-info { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
                  margin: 14px 0 6px; font-size: 14px; color: var(--muted); }
-  #aboutToggle { margin-left: auto; }
   .about { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-           padding: 4px 14px; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+           padding: 2px 14px; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
   .about strong { color: var(--text); }
   .about a { color: var(--accent); }
   .compact .extra { display: none !important; }
-  .compact .cats-row { padding-top: 10px; }
   /* Telefon yatay çevrildiğinde üst kısım ekranı kaplamasın: sabit kalmaz, kaydırınca yukarı çıkar */
   @media (max-height: 520px) {
     header { position: static; }
     .chips { max-height: none; }
   }
-  @media (max-width: 600px) {
+  /* Tablet: süzgeçler iki sütun */
+  @media (max-width: 720px) {
+    .filters { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Telefon: işlem düğmeleri yalnızca simge, akış sekmeleri ekran genişliğinde */
+  @media (max-width: 560px) {
     .wrap { padding: 0 10px; }
-    .cats button { font-size: 14px; padding: 5px 10px; }
+    .bar { padding: 10px 0; gap: 6px; }
+    .seg.cats { flex: 1; min-width: 0; }
+    .seg.cats button { flex: 1; padding: 0 6px; font-size: 14px; }
+    .icon-btn { width: 36px; padding: 0; justify-content: center; }
+    .icon-btn .lbl { display: none; }
     .item { padding: 10px 12px; }
     .item a.title { font-size: 15px; }
+    .options-row .push-right { margin-left: 0; }
   }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="top extra">
-      <h1>Teknoloji Akışı</h1>
-      <span class="status" id="status">Yükleniyor…</span>
-      <button id="refreshBtn" title="Kaynakları şimdi yeniden sorgula">Yenile</button>
-    </div>
-    <div class="controls cats-row">
-      <span class="tabs cats" id="cats">
+    <div class="bar">
+      <nav class="seg cats" id="cats" aria-label="Akış">
         <button data-cat="tech">Teknoloji</button>
         <button data-cat="sci">Bilim</button>
         <button data-cat="acad">Akademi</button>
-      </span>
-      <button id="aboutToggle" title="Uygulama hakkında">Hakkında</button>
-      <button id="moreToggle" title="Diğer seçenekleri göster/gizle"></button>
+      </nav>
+      <div class="actions">
+        <button id="refreshBtn" class="icon-btn" title="Şimdi yenile" aria-label="Yenile"><span class="ico">↻</span><span class="lbl">Yenile</span></button>
+        <button id="aboutToggle" class="icon-btn" title="Uygulama hakkında" aria-label="Hakkında"><span class="ico">ⓘ</span><span class="lbl">Hakkında</span></button>
+        <button id="moreToggle" class="icon-btn" title="Seçenekleri göster/gizle" aria-label="Seçenekler"><span class="ico">☰</span><span class="lbl">Seçenekler</span></button>
+      </div>
     </div>
+
     <div id="about" class="about" hidden>
       <p><strong>Teknoloji Akışı</strong>, teknoloji, bilim ve akademi alanlarındaki haberleri ve yayınları tek sayfada toplayan, kâr amacı gütmeyen kişisel bir projedir.</p>
       <p>Okundu işaretlerin, takip ettiğin başlıklar ve ayarların yalnızca kendi tarayıcında saklanır; hiçbir kişisel veri toplanmaz ya da paylaşılmaz. Akademi aramaları doğrudan senin bağlantından OpenAlex'e gönderilir.</p>
       <p>Haber ve yayınların tüm hakları yayıncılarına aittir; bağlantılar seni her zaman orijinal kaynağa götürür.</p>
       <p>Kaynak kod: <a href="https://github.com/beratdogan010/teknoloji-akisi" target="_blank" rel="noopener noreferrer">github.com/beratdogan010/teknoloji-akisi</a></p>
     </div>
-    <div class="controls extra" id="fieldRow">
-      <span class="tabs" id="fields"></span>
+
+    <div class="panel extra">
+      <div class="headline">
+        <h1>Teknoloji Akışı</h1>
+        <span class="status" id="status">Yükleniyor…</span>
+      </div>
+
+      <div class="row scroll-x" id="fieldRow">
+        <div class="seg small" id="fields"></div>
+      </div>
+
+      <div class="row search-row">
+        <input type="search" id="search" placeholder="Haberlerde ara…" aria-label="Ara">
+        <button id="oaSearch" title="Yazdığın konuyu OpenAlex'in tamamında ara">OpenAlex'te ara</button>
+      </div>
+
+      <div class="row filters" id="acadFilters">
+        <select id="acadSort" title="Sıralama">
+          <option value="score">Önem sırasına göre</option>
+          <option value="date">En yeni önce</option>
+          <option value="cites">En çok atıf alan</option>
+          <option value="relevance">Aramaya en uygun</option>
+        </select>
+        <select id="acadPeriod" title="Yayın dönemi">
+          <option value="all">Tüm yıllar</option>
+          <option value="1y">Son 1 yıl</option>
+          <option value="5y">Son 5 yıl</option>
+          <option value="10y">Son 10 yıl</option>
+        </select>
+        <select id="acadType" title="Yayın türü">
+          <option value="all">Tüm yayın türleri</option>
+          <option value="journal">Sadece dergi</option>
+          <option value="conference">Sadece konferans</option>
+          <option value="preprint">Sadece ön baskı</option>
+        </select>
+        <select id="acadLevel" title="Yayın yerinin etkisi">
+          <option value="all">Tüm yayın yerleri</option>
+          <option value="high">Yüksek etkili yerler</option>
+        </select>
+      </div>
+
+      <div class="row options-row">
+        <div class="seg small" id="tabs">
+          <button data-lang="all">Tümü</button>
+          <button data-lang="tr">Türkçe</button>
+          <button data-lang="en">İngilizce</button>
+        </div>
+        <label class="check"><input type="checkbox" id="unreadOnly"> Sadece okunmamış</label>
+        <button id="srcToggle" class="push-right">Kaynakları göster</button>
+      </div>
+
+      <div class="chips" id="chips"></div>
     </div>
-    <div class="controls extra" id="acadFilters">
-      <select id="acadSort" title="Sıralama">
-        <option value="score">Önem sırasına göre</option>
-        <option value="date">En yeni önce</option>
-        <option value="cites">En çok atıf alan</option>
-        <option value="relevance">Aramaya en uygun (sadece aramada)</option>
-      </select>
-      <select id="acadPeriod" title="Yayın dönemi">
-        <option value="all">Tüm yıllar</option>
-        <option value="1y">Son 1 yıl</option>
-        <option value="5y">Son 5 yıl</option>
-        <option value="10y">Son 10 yıl</option>
-      </select>
-      <select id="acadType" title="Yayın türü">
-        <option value="all">Tüm yayın türleri</option>
-        <option value="journal">Sadece dergi</option>
-        <option value="conference">Sadece konferans</option>
-        <option value="preprint">Sadece ön baskı (arXiv)</option>
-      </select>
-      <select id="acadLevel" title="Yayın yerinin etkisi">
-        <option value="all">Tüm yayın yerleri</option>
-        <option value="high">Sadece yüksek etkili yayın yerleri</option>
-      </select>
-    </div>
-    <div class="controls extra">
-      <span class="tabs" id="tabs">
-        <button data-lang="all">Tümü</button>
-        <button data-lang="tr">Türkçe</button>
-        <button data-lang="en">İngilizce</button>
-      </span>
-      <input type="search" id="search" placeholder="Haberlerde ara…">
-      <button id="oaSearch" title="Yazdığın konuyu OpenAlex'in tamamında ara">OpenAlex'te ara</button>
-      <label class="status"><input type="checkbox" id="unreadOnly"> Sadece okunmamış</label>
-      <select id="acadInterval" title="Akademi güncelleme sıklığı">
-        <option value="60">1 saat</option>
-        <option value="120">2 saat</option>
-        <option value="240">4 saat</option>
-        <option value="480">8 saat</option>
-      </select>
-      <select id="interval" title="Otomatik güncelleme sıklığı">
-        <option value="5">5 dk</option>
-        <option value="10">10 dk</option>
-        <option value="15">15 dk</option>
-        <option value="30">30 dk</option>
-      </select>
-      <button id="srcToggle">Kaynakları göster</button>
-    </div>
-    <div class="chips extra" id="chips"></div>
   </div>
 </header>
 
@@ -166,6 +198,6 @@
   <main id="list"></main>
 </div>
 
-<script src="app.js?v=2026120501"></script>
+<script src="app.js?v=2026120502"></script>
 </body>
 </html>
