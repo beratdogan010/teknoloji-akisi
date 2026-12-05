@@ -1,4 +1,4 @@
-# Teknoloji Akışı
+# Bilim ve Teknoloji
 
 Teknoloji, bilim ve akademi alanlarındaki güncel haberleri ve yayınları tek bir sayfada toplayan, kâr amacı gütmeyen kişisel bir haber ve yayın takip aracıdır.
 

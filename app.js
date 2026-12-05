@@ -700,8 +700,6 @@ function setCat(c) {
   state.cat = c;
   save('cat', c);
   document.querySelectorAll('#cats button').forEach(b => b.classList.toggle('on', b.dataset.cat === c));
-  document.querySelector('h1').textContent =
-    { tech: 'Teknoloji Akışı', sci: 'Bilim Akışı', acad: 'Akademi Akışı' }[c];
   document.getElementById('fieldRow').style.display = c === 'acad' ? '' : 'none';
   document.getElementById('acadFilters').style.display = c === 'acad' ? '' : 'none';
   document.getElementById('oaSearch').style.display = c === 'acad' ? '' : 'none';
