@@ -1,0 +1,1556 @@
+{
+ "fields": [
+  {
+   "id": "cs",
+   "name": "Bilgisayar Müh."
+  },
+  {
+   "id": "ee",
+   "name": "Elektrik-Elektronik Müh."
+  },
+  {
+   "id": "me",
+   "name": "Makine Müh."
+  },
+  {
+   "id": "ph",
+   "name": "Fizik"
+  },
+  {
+   "id": "ch",
+   "name": "Kimya"
+  },
+  {
+   "id": "bio",
+   "name": "Biyoloji"
+  }
+ ],
+ "sources": [
+  {
+   "id": "webtekno",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Webtekno",
+   "url": "https://www.webtekno.com/rss.xml"
+  },
+  {
+   "id": "shiftdelete",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "ShiftDelete.Net",
+   "url": "https://shiftdelete.net/feed"
+  },
+  {
+   "id": "donanimhaber",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "DonanımHaber",
+   "url": "https://www.donanimhaber.com/rss/tum/"
+  },
+  {
+   "id": "technopat",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Technopat",
+   "url": "https://www.technopat.net/feed/"
+  },
+  {
+   "id": "chip",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "CHIP Online",
+   "url": "https://www.chip.com.tr/rss"
+  },
+  {
+   "id": "webrazzi",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Webrazzi",
+   "url": "https://webrazzi.com/feed/"
+  },
+  {
+   "id": "log",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "LOG",
+   "url": "https://www.log.com.tr/feed/"
+  },
+  {
+   "id": "teknoblog",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Teknoblog",
+   "url": "https://www.teknoblog.com/feed/"
+  },
+  {
+   "id": "techinside",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "TechInside",
+   "url": "https://www.techinside.com/feed/"
+  },
+  {
+   "id": "donanimarsivi",
+   "cat": "tech",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Donanım Arşivi",
+   "url": "https://donanimarsivi.com/feed/"
+  },
+  {
+   "id": "verge",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "The Verge",
+   "url": "https://www.theverge.com/rss/index.xml"
+  },
+  {
+   "id": "ars",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Ars Technica",
+   "url": "https://feeds.arstechnica.com/arstechnica/index"
+  },
+  {
+   "id": "techcrunch",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "TechCrunch",
+   "url": "https://techcrunch.com/feed/"
+  },
+  {
+   "id": "wired",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Wired",
+   "url": "https://www.wired.com/feed/rss"
+  },
+  {
+   "id": "engadget",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Engadget",
+   "url": "https://www.engadget.com/rss.xml"
+  },
+  {
+   "id": "gizmodo",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Gizmodo",
+   "url": "https://gizmodo.com/rss"
+  },
+  {
+   "id": "mittr",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "MIT Technology Review",
+   "url": "https://www.technologyreview.com/feed/"
+  },
+  {
+   "id": "zdnet",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "ZDNET",
+   "url": "https://www.zdnet.com/news/rss.xml"
+  },
+  {
+   "id": "register",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "The Register",
+   "url": "https://www.theregister.com/headlines.atom"
+  },
+  {
+   "id": "tomshw",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Tom's Hardware",
+   "url": "https://www.tomshardware.com/feeds/all"
+  },
+  {
+   "id": "ieee",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "IEEE Spectrum",
+   "url": "https://spectrum.ieee.org/feeds/feed.rss"
+  },
+  {
+   "id": "hackaday",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Hackaday",
+   "url": "https://hackaday.com/blog/feed/"
+  },
+  {
+   "id": "venturebeat",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "VentureBeat",
+   "url": "https://venturebeat.com/feed/"
+  },
+  {
+   "id": "tnw",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "The Next Web",
+   "url": "https://thenextweb.com/feed"
+  },
+  {
+   "id": "cnet",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "CNET",
+   "url": "https://www.cnet.com/rss/news/"
+  },
+  {
+   "id": "slashdot",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Slashdot",
+   "url": "https://rss.slashdot.org/Slashdot/slashdotMain"
+  },
+  {
+   "id": "hn",
+   "cat": "tech",
+   "lang": "en",
+   "type": "hn",
+   "name": "Hacker News",
+   "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30"
+  },
+  {
+   "id": "bbctech",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "BBC Technology",
+   "url": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+  },
+  {
+   "id": "guardiantech",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "The Guardian Technology",
+   "url": "https://www.theguardian.com/uk/technology/rss"
+  },
+  {
+   "id": "nyttech",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "NYT Technology",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml"
+  },
+  {
+   "id": "cnbctech",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "CNBC Tech",
+   "url": "https://www.cnbc.com/id/19854910/device/rss/rss.html"
+  },
+  {
+   "id": "9to5mac",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "9to5Mac",
+   "url": "https://9to5mac.com/feed/"
+  },
+  {
+   "id": "9to5google",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "9to5Google",
+   "url": "https://9to5google.com/feed/"
+  },
+  {
+   "id": "macrumors",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "MacRumors",
+   "url": "https://feeds.macrumors.com/MacRumors-All"
+  },
+  {
+   "id": "androidauth",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Android Authority",
+   "url": "https://www.androidauthority.com/feed/"
+  },
+  {
+   "id": "androidpolice",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Android Police",
+   "url": "https://www.androidpolice.com/feed/"
+  },
+  {
+   "id": "techradar",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "TechRadar",
+   "url": "https://www.techradar.com/rss"
+  },
+  {
+   "id": "pcworld",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "PCWorld",
+   "url": "https://www.pcworld.com/feed"
+  },
+  {
+   "id": "pcmag",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "PCMag",
+   "url": "https://www.pcmag.com/feeds/rss/latest"
+  },
+  {
+   "id": "digitaltrends",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Digital Trends",
+   "url": "https://www.digitaltrends.com/feed/"
+  },
+  {
+   "id": "mashable",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Mashable",
+   "url": "https://mashable.com/feeds/rss/all"
+  },
+  {
+   "id": "xda",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "XDA",
+   "url": "https://www.xda-developers.com/feed/"
+  },
+  {
+   "id": "howtogeek",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "How-To Geek",
+   "url": "https://www.howtogeek.com/feed/"
+  },
+  {
+   "id": "neowin",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Neowin",
+   "url": "https://www.neowin.net/news/rss/"
+  },
+  {
+   "id": "bleeping",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "BleepingComputer",
+   "url": "https://www.bleepingcomputer.com/feed/"
+  },
+  {
+   "id": "techmeme",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Techmeme",
+   "url": "https://www.techmeme.com/feed.xml"
+  },
+  {
+   "id": "geekwire",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "GeekWire",
+   "url": "https://www.geekwire.com/feed/"
+  },
+  {
+   "id": "wccftech",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Wccftech",
+   "url": "https://wccftech.com/feed/"
+  },
+  {
+   "id": "electrek",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Electrek",
+   "url": "https://electrek.co/feed/"
+  },
+  {
+   "id": "fastcotech",
+   "cat": "tech",
+   "lang": "en",
+   "type": "rss",
+   "name": "Fast Company Tech",
+   "url": "https://www.fastcompany.com/technology/rss"
+  },
+  {
+   "id": "evrimagaci",
+   "cat": "sci",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Evrim Ağacı",
+   "url": "https://evrimagaci.org/rss.xml"
+  },
+  {
+   "id": "popsci_tr",
+   "cat": "sci",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Popular Science Türkiye",
+   "url": "https://popsci.com.tr/feed/"
+  },
+  {
+   "id": "arkeofili",
+   "cat": "sci",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Arkeofili",
+   "url": "https://arkeofili.com/feed/"
+  },
+  {
+   "id": "kozmik",
+   "cat": "sci",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Kozmik Anafor",
+   "url": "https://www.kozmikanafor.com/feed/"
+  },
+  {
+   "id": "bilimvegelecek",
+   "cat": "sci",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Bilim ve Gelecek",
+   "url": "https://bilimvegelecek.com.tr/index.php/feed/"
+  },
+  {
+   "id": "bilimakademisi",
+   "cat": "sci",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Bilim Akademisi",
+   "url": "https://bilimakademisi.org/feed/"
+  },
+  {
+   "id": "herkesebilim",
+   "cat": "sci",
+   "lang": "tr",
+   "type": "rss",
+   "name": "Herkese Bilim Teknoloji",
+   "url": "https://www.herkesebilimteknoloji.com/feed"
+  },
+  {
+   "id": "sciencedaily",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "ScienceDaily",
+   "url": "https://www.sciencedaily.com/rss/all.xml"
+  },
+  {
+   "id": "physorg",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Phys.org",
+   "url": "https://phys.org/rss-feed/"
+  },
+  {
+   "id": "nature",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Nature",
+   "url": "https://www.nature.com/nature.rss"
+  },
+  {
+   "id": "sciencemag",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Science",
+   "url": "https://www.science.org/rss/news_current.xml"
+  },
+  {
+   "id": "newscientist",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "New Scientist",
+   "url": "https://www.newscientist.com/feed/home/"
+  },
+  {
+   "id": "sciam",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Scientific American",
+   "url": "https://www.scientificamerican.com/platform/syndication/rss/"
+  },
+  {
+   "id": "quanta",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Quanta Magazine",
+   "url": "https://www.quantamagazine.org/feed/"
+  },
+  {
+   "id": "nasa",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "NASA",
+   "url": "https://www.nasa.gov/news-release/feed/"
+  },
+  {
+   "id": "spacecom",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Space.com",
+   "url": "https://www.space.com/feeds/all"
+  },
+  {
+   "id": "livescience",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Live Science",
+   "url": "https://www.livescience.com/feeds/all"
+  },
+  {
+   "id": "sciencealert",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "ScienceAlert",
+   "url": "https://www.sciencealert.com/feed"
+  },
+  {
+   "id": "mitnews",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "MIT News",
+   "url": "https://news.mit.edu/rss/feed"
+  },
+  {
+   "id": "arsscience",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Ars Technica Science",
+   "url": "https://feeds.arstechnica.com/arstechnica/science"
+  },
+  {
+   "id": "smithsonian",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Smithsonian",
+   "url": "https://www.smithsonianmag.com/rss/science-nature/"
+  },
+  {
+   "id": "universetoday",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Universe Today",
+   "url": "https://www.universetoday.com/feed/"
+  },
+  {
+   "id": "popsci",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Popular Science",
+   "url": "https://www.popsci.com/feed/"
+  },
+  {
+   "id": "bbcsci",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "BBC Science",
+   "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+  },
+  {
+   "id": "guardiansci",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "The Guardian Science",
+   "url": "https://www.theguardian.com/science/rss"
+  },
+  {
+   "id": "nytsci",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "NYT Science",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml"
+  },
+  {
+   "id": "nprsci",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "NPR Science",
+   "url": "https://feeds.npr.org/1007/rss.xml"
+  },
+  {
+   "id": "wiredsci",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Wired Science",
+   "url": "https://www.wired.com/feed/category/science/latest/rss"
+  },
+  {
+   "id": "indepsci",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "The Independent Science",
+   "url": "https://www.independent.co.uk/news/science/rss"
+  },
+  {
+   "id": "sciencenews",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Science News",
+   "url": "https://www.sciencenews.org/feed"
+  },
+  {
+   "id": "popmech",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Popular Mechanics",
+   "url": "https://www.popularmechanics.com/rss/all.xml/"
+  },
+  {
+   "id": "scitechdaily",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "SciTechDaily",
+   "url": "https://scitechdaily.com/feed/"
+  },
+  {
+   "id": "newatlas",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "New Atlas",
+   "url": "https://newatlas.com/index.rss"
+  },
+  {
+   "id": "bigthink",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Big Think",
+   "url": "https://bigthink.com/feed/"
+  },
+  {
+   "id": "nautilus",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Nautilus",
+   "url": "https://nautil.us/feed/"
+  },
+  {
+   "id": "medxpress",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Medical Xpress",
+   "url": "https://medicalxpress.com/rss-feed/"
+  },
+  {
+   "id": "techxplore",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Tech Xplore",
+   "url": "https://techxplore.com/rss-feed/"
+  },
+  {
+   "id": "earthcom",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Earth.com",
+   "url": "https://www.earth.com/feed/"
+  },
+  {
+   "id": "futurity",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Futurity",
+   "url": "https://www.futurity.org/feed/"
+  },
+  {
+   "id": "astronomy",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Astronomy",
+   "url": "https://www.astronomy.com/feed/"
+  },
+  {
+   "id": "skytel",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Sky & Telescope",
+   "url": "https://skyandtelescope.org/feed/"
+  },
+  {
+   "id": "esa",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "ESA",
+   "url": "https://www.esa.int/rssfeed/Our_Activities/Space_Science"
+  },
+  {
+   "id": "physicsworld",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Physics World",
+   "url": "https://physicsworld.com/feed/"
+  },
+  {
+   "id": "apsphysics",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "APS Physics",
+   "url": "https://feeds.aps.org/rss/recent/physics.xml"
+  },
+  {
+   "id": "pnas",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "PNAS",
+   "url": "https://www.pnas.org/action/showFeed?type=etoc&feed=rss&jc=pnas"
+  },
+  {
+   "id": "eos",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Eos",
+   "url": "https://eos.org/feed"
+  },
+  {
+   "id": "undark",
+   "cat": "sci",
+   "lang": "en",
+   "type": "rss",
+   "name": "Undark",
+   "url": "https://undark.org/feed/"
+  },
+  {
+   "id": "cs_ar",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Donanım ve Bilgisayar Mimarisi",
+   "sel": "1708",
+   "q": ""
+  },
+  {
+   "id": "cs_et",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Gömülü ve Yeni Nesil Hesaplama",
+   "sel": "1708",
+   "q": "\"embedded system\" OR FPGA OR neuromorphic OR \"in-memory computing\""
+  },
+  {
+   "id": "cs_ai",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Yapay Zekâ",
+   "sel": "1702",
+   "q": ""
+  },
+  {
+   "id": "cs_lg",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Makine Öğrenmesi",
+   "sel": "1702",
+   "q": "\"machine learning\" OR \"deep learning\" OR \"neural network\""
+  },
+  {
+   "id": "cs_cv",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Bilgisayarlı Görü",
+   "sel": "1707",
+   "q": ""
+  },
+  {
+   "id": "cs_cl",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Doğal Dil İşleme",
+   "sel": "1702",
+   "q": "\"natural language\" OR \"language model\" OR NLP"
+  },
+  {
+   "id": "cs_ni",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Bilgisayar Ağları",
+   "sel": "1705",
+   "q": ""
+  },
+  {
+   "id": "cs_cr",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Siber Güvenlik ve Kriptografi",
+   "sel": "f17",
+   "q": "security OR cryptography OR malware OR intrusion"
+  },
+  {
+   "id": "cs_se",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Yazılım Mühendisliği",
+   "sel": "1712",
+   "q": ""
+  },
+  {
+   "id": "cs_dc",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Dağıtık ve Paralel Hesaplama",
+   "sel": "f17",
+   "q": "\"distributed computing\" OR \"parallel computing\" OR \"cloud computing\" OR \"edge computing\""
+  },
+  {
+   "id": "cs_db",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Veritabanı ve Bilgi Sistemleri",
+   "sel": "1710",
+   "q": ""
+  },
+  {
+   "id": "cs_hc",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "İnsan-Bilgisayar Etkileşimi",
+   "sel": "1709",
+   "q": ""
+  },
+  {
+   "id": "cs_ds",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Algoritmalar ve Hesaplama Kuramı",
+   "sel": "1703",
+   "q": ""
+  },
+  {
+   "id": "cs_gr",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Bilgisayar Grafiği",
+   "sel": "1704",
+   "q": ""
+  },
+  {
+   "id": "cs_app",
+   "cat": "acad",
+   "field": "cs",
+   "lang": "en",
+   "type": "acad",
+   "name": "Bilgisayar Bilimi Uygulamaları",
+   "sel": "1706",
+   "q": ""
+  },
+  {
+   "id": "ee_gen",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Elektrik-Elektronik (genel)",
+   "sel": "2208",
+   "q": ""
+  },
+  {
+   "id": "ee_sp",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Sinyal İşleme",
+   "sel": "1711",
+   "q": ""
+  },
+  {
+   "id": "ee_iv",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Görüntü ve Video İşleme",
+   "sel": "f17",
+   "q": "\"image processing\" OR \"video processing\" OR \"image reconstruction\""
+  },
+  {
+   "id": "ee_as",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Ses ve Konuşma İşleme",
+   "sel": "f17",
+   "q": "\"speech recognition\" OR \"audio signal\" OR \"speech enhancement\""
+  },
+  {
+   "id": "ee_sy",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Kontrol ve Sistemler",
+   "sel": "2207",
+   "q": ""
+  },
+  {
+   "id": "ee_it",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Haberleşme ve Bilgi Kuramı",
+   "sel": "1705",
+   "q": "\"wireless communication\" OR \"channel coding\" OR \"information theory\" OR MIMO"
+  },
+  {
+   "id": "ee_mat",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Elektronik, Optik ve Manyetik Malzemeler",
+   "sel": "2504",
+   "q": ""
+  },
+  {
+   "id": "ee_pow",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Güç ve Enerji Sistemleri",
+   "sel": "2102",
+   "q": ""
+  },
+  {
+   "id": "ee_dev",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Elektronik Cihazlar ve Devreler",
+   "sel": "2208",
+   "q": "transistor OR semiconductor OR \"integrated circuit\""
+  },
+  {
+   "id": "ee_opt",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Optik ve Fotonik",
+   "sel": "f31",
+   "q": "photonic OR photonics OR optical"
+  },
+  {
+   "id": "ee_ins",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Ölçme ve Enstrümantasyon",
+   "sel": "3105",
+   "q": ""
+  },
+  {
+   "id": "ee_bme",
+   "cat": "acad",
+   "field": "ee",
+   "lang": "en",
+   "type": "acad",
+   "name": "Biyomedikal Mühendisliği",
+   "sel": "2204",
+   "q": ""
+  },
+  {
+   "id": "me_gen",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Makine Mühendisliği (genel)",
+   "sel": "2210",
+   "q": ""
+  },
+  {
+   "id": "me_mom",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Malzeme Mekaniği",
+   "sel": "2211",
+   "q": ""
+  },
+  {
+   "id": "me_cm",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Hesaplamalı Mekanik",
+   "sel": "2206",
+   "q": ""
+  },
+  {
+   "id": "me_fl",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Akışkanlar ve Isı Transferi",
+   "sel": "1507",
+   "q": ""
+  },
+  {
+   "id": "me_aero",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Havacılık ve Uzay",
+   "sel": "2202",
+   "q": ""
+  },
+  {
+   "id": "me_auto",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Otomotiv",
+   "sel": "2203",
+   "q": ""
+  },
+  {
+   "id": "me_man",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "İmalat ve Endüstri",
+   "sel": "2209",
+   "q": ""
+  },
+  {
+   "id": "me_rob",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Robotik ve Mekatronik",
+   "sel": "f22",
+   "q": "robot OR robotic OR mechatronic"
+  },
+  {
+   "id": "me_met",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Metaller ve Alaşımlar",
+   "sel": "2506",
+   "q": ""
+  },
+  {
+   "id": "me_cer",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Seramikler ve Kompozitler",
+   "sel": "2503",
+   "q": ""
+  },
+  {
+   "id": "me_rel",
+   "cat": "acad",
+   "field": "me",
+   "lang": "en",
+   "type": "acad",
+   "name": "Güvenilirlik ve Kalite",
+   "sel": "2213",
+   "q": ""
+  },
+  {
+   "id": "ph_cm",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Yoğun Madde Fiziği",
+   "sel": "3104",
+   "q": ""
+  },
+  {
+   "id": "ph_mat",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Malzeme Fiziği",
+   "sel": "f31",
+   "q": "\"electronic structure\" OR \"first-principles\" OR \"thin film\""
+  },
+  {
+   "id": "ph_q",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Kuantum Fiziği",
+   "sel": "f31",
+   "q": "quantum"
+  },
+  {
+   "id": "ph_astro",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Astrofizik",
+   "sel": "3103",
+   "q": ""
+  },
+  {
+   "id": "ph_hep",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Yüksek Enerji ve Parçacık Fiziği",
+   "sel": "3106",
+   "q": ""
+  },
+  {
+   "id": "ph_nucl",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Nükleer Fizik",
+   "sel": "f31",
+   "q": "nuclear OR nuclei OR neutron"
+  },
+  {
+   "id": "ph_amo",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Atom ve Molekül Fiziği",
+   "sel": "3107",
+   "q": ""
+  },
+  {
+   "id": "ph_stat",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "İstatistik ve Doğrusal Olmayan Fizik",
+   "sel": "3109",
+   "q": ""
+  },
+  {
+   "id": "ph_plasma",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Plazma Fiziği",
+   "sel": "f31",
+   "q": "plasma"
+  },
+  {
+   "id": "ph_gr",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Genel Görelilik ve Kozmoloji",
+   "sel": "f31",
+   "q": "\"general relativity\" OR \"gravitational wave\" OR cosmology OR \"black hole\""
+  },
+  {
+   "id": "ph_ac",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Akustik",
+   "sel": "3102",
+   "q": ""
+  },
+  {
+   "id": "ph_surf",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Yüzeyler ve Arayüzler",
+   "sel": "3110",
+   "q": ""
+  },
+  {
+   "id": "ph_rad",
+   "cat": "acad",
+   "field": "ph",
+   "lang": "en",
+   "type": "acad",
+   "name": "Radyasyon",
+   "sel": "3108",
+   "q": ""
+  },
+  {
+   "id": "ch_phys",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Fizikokimya ve Kuramsal Kimya",
+   "sel": "1606",
+   "q": ""
+  },
+  {
+   "id": "ch_comp",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Hesaplamalı Kimya",
+   "sel": "f16",
+   "q": "\"density functional\" OR DFT OR \"molecular dynamics\" OR \"computational chemistry\""
+  },
+  {
+   "id": "ch_org",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Organik Kimya",
+   "sel": "1605",
+   "q": ""
+  },
+  {
+   "id": "ch_inorg",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Anorganik Kimya",
+   "sel": "1604",
+   "q": ""
+  },
+  {
+   "id": "ch_anal",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Analitik Kimya",
+   "sel": "1602",
+   "q": ""
+  },
+  {
+   "id": "ch_elec",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Elektrokimya",
+   "sel": "1603",
+   "q": ""
+  },
+  {
+   "id": "ch_spec",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Spektroskopi",
+   "sel": "1607",
+   "q": ""
+  },
+  {
+   "id": "ch_mat",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Malzeme Kimyası",
+   "sel": "2505",
+   "q": ""
+  },
+  {
+   "id": "ch_poly",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Polimerler",
+   "sel": "2507",
+   "q": ""
+  },
+  {
+   "id": "ch_cat",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Kataliz",
+   "sel": "1503",
+   "q": ""
+  },
+  {
+   "id": "ch_proc",
+   "cat": "acad",
+   "field": "ch",
+   "lang": "en",
+   "type": "acad",
+   "name": "Kimya Teknolojisi ve Süreçler",
+   "sel": "1508",
+   "q": ""
+  },
+  {
+   "id": "bio_bc",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Biyokimya",
+   "sel": "1303",
+   "q": ""
+  },
+  {
+   "id": "bio_mol",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Moleküler Biyoloji",
+   "sel": "1312",
+   "q": ""
+  },
+  {
+   "id": "bio_cell",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Hücre Biyolojisi",
+   "sel": "1307",
+   "q": ""
+  },
+  {
+   "id": "bio_gen",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Genetik ve Genomik",
+   "sel": "1311",
+   "q": ""
+  },
+  {
+   "id": "bio_bp",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Biyofizik",
+   "sel": "1304",
+   "q": ""
+  },
+  {
+   "id": "bio_struct",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Yapısal Biyoloji",
+   "sel": "1315",
+   "q": ""
+  },
+  {
+   "id": "bio_dev",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Gelişim Biyolojisi",
+   "sel": "1309",
+   "q": ""
+  },
+  {
+   "id": "bio_tech",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Biyoteknoloji",
+   "sel": "1305",
+   "q": ""
+  },
+  {
+   "id": "bio_micro",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Mikrobiyoloji",
+   "sel": "2404",
+   "q": ""
+  },
+  {
+   "id": "bio_eco",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Ekoloji ve Evrim",
+   "sel": "1105",
+   "q": ""
+  },
+  {
+   "id": "bio_plant",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Bitki Bilimi",
+   "sel": "1110",
+   "q": ""
+  },
+  {
+   "id": "bio_neuro",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Sinirbilim",
+   "sel": "2804",
+   "q": ""
+  },
+  {
+   "id": "bio_qm",
+   "cat": "acad",
+   "field": "bio",
+   "lang": "en",
+   "type": "acad",
+   "name": "Hesaplamalı Biyoloji",
+   "sel": "f13",
+   "q": "bioinformatics OR \"computational biology\""
+  }
+ ]
+}
