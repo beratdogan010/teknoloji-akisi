@@ -8,7 +8,9 @@ const FEEDRAPP = u => 'https://feedrapp.info/?num=20&q=' + encodeURIComponent(u)
 const RSS2JSON = u => 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(u);
 
 const MAX_AGE_MS = 3 * 24 * 3600 * 1000;
-const ACAD_MAX_AGE_MS = 120 * 24 * 3600 * 1000;  // dergiler, özellikle Türkçe olanlar, daha seyrek yayın yapıyor
+const ACAD_MAX_AGE_MS = 370 * 24 * 3600 * 1000;  // konferanslar yılda bir yapıldığı için önemli bildiriler son 1 yıldan seçiliyor
+const TOP_WINDOW_DAYS = 180;                       // "önemli" makalelerin arandığı dönem
+const HIGH_IMPACT = 4;                             // yüksek etkili yayın yeri eşiği (2 yıllık ortalama atıf)
 const maxAge = srcId => (srcById[srcId] && srcById[srcId].cat === 'acad') ? ACAD_MAX_AGE_MS : MAX_AGE_MS;
 const MAX_ITEMS = 1000;   // konu başına
 const PER_SOURCE = 20;
@@ -41,7 +43,11 @@ const state = {
   loading: false,
   methodPref: load('method', {}),
   acadOn: new Set(load('acadOn', [])),            // takip edilen akademi alt başlıkları
-  acadInterval: load('acadInterval', 120),        // akademi güncelleme sıklığı (dk)
+  acadSort: load('acadSort', 'score'),            // score: önem sırası, date: en yeni
+  acadType: load('acadType', 'all'),              // all, journal, conference, preprint
+  acadLevel: load('acadLevel', 'all'),            // all, high
+  venues: load('venues', {}),                     // yayın yerlerinin etki değerleri
+  acadInterval: load('acadInterval', 240),        // akademi güncelleme sıklığı (dk)
   lastAcad: load('lastAcad', 0)
 };
 
@@ -90,9 +96,9 @@ async function fetchVia(key, url, parser, isRss) {
 
 async function fetchSource(src) {
   if (src.type !== 'acad') return fetchVia(src.id, src.url, t => parse(src, t), src.type === 'rss');
-  const jobs = [fetchOpenAlex(src, 'en'), fetchOpenAlex(src, 'pre')];
-  if (!src.q && !src.sel.startsWith('f')) jobs.push(fetchOpenAlex(src, 'tr'));
-  const res = await Promise.allSettled(jobs);
+  const kinds = ['new', 'top', 'conf', 'pre'];
+  if (!src.q && !src.sel.startsWith('f')) kinds.push('tr');
+  const res = await Promise.allSettled(kinds.map(k => fetchOpenAlex(src, k)));
   const items = res.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
   if (!items.length) {
     const fail = res.find(r => r.status === 'rejected');
@@ -101,30 +107,72 @@ async function fetchSource(src) {
   return items;
 }
 
-/* OpenAlex tarayıcıdan doğrudan erişilebilir.
-   en: İngilizce dergi makaleleri (önce çekirdek dergiler), tr: Türkçe dergi makaleleri, pre: arXiv ön baskıları */
+/* OpenAlex tarayıcıdan doğrudan erişilebilir. Her alt başlık için dört sorgu:
+   new: en yeni İngilizce dergi ve konferans yayınları, top: son 6 ayın en çok atıf alan yayınları,
+   conf: son 1 yılın en çok atıf alan konferans bildirileri, pre: arXiv ön baskıları, tr: Türkçe yayınlar */
 const ARXIV_SOURCE = 'S4306400194';
-function oaUrl(src, kind, strict) {
-  const today = new Date().toISOString().slice(0, 10);
+const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
+function oaUrl(src, kind) {
   const f = [src.sel.startsWith('f') ? 'primary_topic.field.id:' + src.sel.slice(1)
                                      : 'primary_topic.subfield.id:' + src.sel,
-             'to_publication_date:' + today];
+             'to_publication_date:' + isoDay(Date.now())];
+  let sort = 'publication_date:desc', n = 20;
   if (kind === 'pre') f.push('primary_location.source.id:' + ARXIV_SOURCE);
-  else f.push('language:' + kind, 'type:article',
-              strict ? 'primary_location.source.is_core:true' : 'primary_location.source.type:journal');
+  else {
+    f.push('language:' + (kind === 'tr' ? 'tr' : 'en'), 'type:article|conference-paper',
+           'primary_location.source.type:' + (kind === 'conf' ? 'conference' : 'journal|conference'));
+    if (kind === 'top' || kind === 'conf') {
+      f.push('from_publication_date:' + isoDay(Date.now() - (kind === 'conf' ? 365 : TOP_WINDOW_DAYS) * 864e5));
+      sort = 'cited_by_count:desc';
+      n = kind === 'conf' ? 20 : 30;
+    }
+  }
   if (src.q && kind !== 'tr') f.push('title_and_abstract.search:' + encodeURIComponent(src.q));
-  return 'https://api.openalex.org/works?filter=' + f.join(',') +
-         '&sort=publication_date:desc&per_page=15' +
-         '&select=id,doi,title,publication_date,primary_location,abstract_inverted_index';
+  return 'https://api.openalex.org/works?filter=' + f.join(',') + '&sort=' + sort + '&per_page=' + n +
+         '&select=id,doi,title,publication_date,cited_by_count,primary_location,abstract_inverted_index';
 }
 async function fetchOpenAlex(src, kind) {
-  const get = async strict => parseOpenAlex(await fetchText(oaUrl(src, kind, strict), ACAD_TIMEOUT_MS))
-    .map(i => ({ ...i, lang: kind === 'tr' ? 'tr' : 'en', venue: kind === 'pre' ? 'arXiv ön baskı' : i.venue }));
-  if (kind === 'en') {
-    try { const r = await get(true); if (r.length) return r; } catch {}
-  }
-  return get(false);
+  const items = parseOpenAlex(await fetchText(oaUrl(src, kind), ACAD_TIMEOUT_MS));
+  return items.map(i => kind === 'pre'
+    ? { ...i, lang: 'en', venue: 'arXiv ön baskı', vtype: 'preprint' }
+    : { ...i, lang: kind === 'tr' ? 'tr' : 'en' });
 }
+
+/* Yayın yerlerinin etki değerleri (son 2 yılda makale başına ortalama atıf) toplu alınır ve 30 gün saklanır */
+const venueQueue = new Set();
+async function ensureVenues() {
+  const now = Date.now();
+  const need = new Set();
+  for (const it of [...state.shown.values(), ...state.pending.values()]) {
+    const v = it.venueId && state.venues[it.venueId];
+    if (it.venueId && !venueQueue.has(it.venueId) && (!v || now - v.t > 30 * 864e5)) need.add(it.venueId);
+  }
+  const ids = [...need];
+  ids.forEach(id => venueQueue.add(id));
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    try {
+      const d = JSON.parse(await fetchText('https://api.openalex.org/sources?filter=openalex:' + chunk.join('|') +
+        '&per_page=50&select=id,summary_stats', ACAD_TIMEOUT_MS));
+      for (const r of d.results || []) {
+        const st = r.summary_stats || {};
+        state.venues[r.id.split('/').pop()] = { m: st['2yr_mean_citedness'] || 0, t: now };
+      }
+    } catch {}
+    chunk.forEach(id => venueQueue.delete(id));
+  }
+  if (ids.length) { save('venues', state.venues); render(); }
+}
+
+/* Önem puanı: yayın yerinin etkisi + atıf sayısı + yenilik */
+function score(it) {
+  const v = state.venues[it.venueId];
+  const venue = v ? Math.log1p(v.m) : 0;
+  const cites = Math.log1p(it.cites || 0);
+  const fresh = Math.exp(-(Date.now() - it.date) / (60 * 864e5));
+  return 1.2 * venue + cites + 1.5 * fresh + (it.core ? 0.5 : 0);
+}
+
 function parseOpenAlex(text) {
   const d = JSON.parse(text);
   return (d.results || []).map(w => {
@@ -141,6 +189,10 @@ function parseOpenAlex(text) {
       date: toTime(w.publication_date),
       summary: plain(abs),
       venue: loc.source ? loc.source.display_name : '',
+      venueId: loc.source ? loc.source.id.split('/').pop() : '',
+      vtype: loc.source ? loc.source.type : '',
+      core: !!(loc.source && loc.source.is_core),
+      cites: w.cited_by_count || 0,
       dateOnly: true
     };
   });
@@ -255,15 +307,17 @@ function parse(src, text) {
 
 /* ---------- Güncelleme ---------- */
 function addItems(src, items, direct) {
-  const limit = src.type === 'acad' ? 3 * PER_SOURCE : PER_SOURCE;
+  const limit = src.type === 'acad' ? 5 * PER_SOURCE : PER_SOURCE;
   items = items.sort((a, b) => b.date - a.date).slice(0, limit);
   for (const raw of items) {
     if (!raw.title || !raw.link) continue;
     const id = raw.link;
-    if (state.shown.has(id) || state.pending.has(id)) continue;
+    const known = state.shown.get(id) || state.pending.get(id);
+    if (known) { if (raw.cites != null) known.cites = raw.cites; continue; }
     if (Date.now() - raw.date > maxAge(src.id)) continue;
     const item = { id, title: raw.title, link: raw.link, date: raw.date, summary: raw.summary || '',
-                   venue: raw.venue || '', lang: raw.lang || src.lang, dateOnly: !!raw.dateOnly, src: src.id };
+                   venue: raw.venue || '', lang: raw.lang || src.lang, dateOnly: !!raw.dateOnly, src: src.id,
+                   venueId: raw.venueId || '', vtype: raw.vtype || '', core: !!raw.core, cites: raw.cites || 0 };
     if (direct) state.shown.set(id, item);
     else state.pending.set(id, item);
   }
@@ -281,6 +335,7 @@ async function loadSource(src, direct) {
   }
   renderChips();
   if (direct) render();
+  if (src.type === 'acad') ensureVenues();
 }
 
 /* Web sürümü: GitHub'daki görevin topladığı hazır dosyayı okur */
@@ -401,6 +456,10 @@ function visible(item) {
   if (!src || src.cat !== state.cat) return false;
   if (src.cat === 'acad' ? !state.acadOn.has(src.id) : state.hidden.has(src.id)) return false;
   if (src.cat === 'acad' && src.field !== state.field) return false;
+  if (src.cat === 'acad') {
+    if (state.acadType !== 'all' && (item.vtype || '') !== state.acadType) return false;
+    if (state.acadLevel === 'high' && !((state.venues[item.venueId] || {}).m >= HIGH_IMPACT)) return false;
+  }
   if (state.lang !== 'all' && (item.lang || src.lang) !== state.lang) return false;
   if (state.unreadOnly && state.read.has(item.id)) return false;
   const q = document.getElementById('search').value.trim().toLocaleLowerCase('tr');
@@ -410,7 +469,9 @@ function visible(item) {
 
 function render() {
   const list = document.getElementById('list');
-  const items = [...state.shown.values()].filter(visible).sort((a, b) => b.date - a.date);
+  const byScore = state.cat === 'acad' && state.acadSort === 'score';
+  const items = [...state.shown.values()].filter(visible)
+    .sort(byScore ? (a, b) => score(b) - score(a) : (a, b) => b.date - a.date);
   list.replaceChildren();
 
   if (!items.length) {
@@ -428,7 +489,7 @@ function render() {
 
   let lastDay = '';
   for (const it of items) {
-    const label = dayLabel(it.date);
+    const label = byScore ? '' : dayLabel(it.date);
     if (label !== lastDay) {
       const h = document.createElement('div');
       h.className = 'day';
@@ -457,6 +518,12 @@ function render() {
       meta.append(v);
     }
     meta.append(time);
+    if (src.cat === 'acad') {
+      const extra = [];
+      if (it.vtype === 'conference') extra.push('Konferans');
+      if (it.cites) extra.push(it.cites + ' atıf');
+      if (extra.length) { const x = document.createElement('span'); x.textContent = ' · ' + extra.join(' · '); meta.append(x); }
+    }
 
     const a = document.createElement('a');
     a.className = 'title';
@@ -566,6 +633,7 @@ function setCat(c) {
   document.querySelector('h1').textContent =
     { tech: 'Teknoloji Akışı', sci: 'Bilim Akışı', acad: 'Akademi Akışı' }[c];
   document.getElementById('fieldRow').style.display = c === 'acad' ? '' : 'none';
+  document.getElementById('acadFilters').style.display = c === 'acad' ? '' : 'none';
   document.getElementById('interval').style.display = c === 'acad' ? 'none' : '';
   document.getElementById('acadInterval').style.display = c === 'acad' ? '' : 'none';
   applySrcToggle(srcOpen);
@@ -598,6 +666,12 @@ intervalSel.addEventListener('change', () => {
   save('interval', state.interval);
   scheduleNext();
 });
+
+for (const [id, key] of [['acadSort', 'acadSort'], ['acadType', 'acadType'], ['acadLevel', 'acadLevel']]) {
+  const el = document.getElementById(id);
+  el.value = state[key];
+  el.addEventListener('change', () => { state[key] = el.value; save(key, el.value); render(); });
+}
 
 const acadSel = document.getElementById('acadInterval');
 acadSel.value = String(state.acadInterval);
