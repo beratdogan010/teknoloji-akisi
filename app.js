@@ -680,7 +680,7 @@ function render() {
 }
 
 /* Yalnızca seçilen kaynak açık kalır; zaten tek açık kaynak oysa bütün kaynaklar yeniden açılır */
-let chipClickTimer = null, chipClickSrc = null, pressTimer = null, longPressed = false;
+let chipClickTimer = null, chipClickSrc = null, pressTimer = null, longPressed = false, lastPointer = '';
 function solo(src) {
   const same = SOURCES.filter(s => s.cat === src.cat);
   const alone = !state.hidden.has(src.id) && same.every(s => s.id === src.id || state.hidden.has(s.id));
@@ -735,13 +735,20 @@ function renderChips() {
         chipClickSrc = src.id;
         chipClickTimer = setTimeout(() => { chipClickTimer = null; toggle(); }, 280);
       });
+      // Basılı tutma: zamanlayıcı ya da telefonun kendi uzun basma olayı (contextmenu), hangisi önce gelirse bir kez çalışır
+      const press = () => { if (longPressed) return; longPressed = true; solo(src); if (navigator.vibrate) navigator.vibrate(20); };
       b.addEventListener('pointerdown', e => {
+        lastPointer = e.pointerType;
+        longPressed = false;
         if (e.pointerType === 'mouse') return;
         clearTimeout(pressTimer);
-        pressTimer = setTimeout(() => { longPressed = true; solo(src); if (navigator.vibrate) navigator.vibrate(20); }, 500);
+        pressTimer = setTimeout(press, 500);
       });
       for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => clearTimeout(pressTimer));
-      b.addEventListener('contextmenu', e => e.preventDefault());
+      b.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        if (lastPointer !== 'mouse') { clearTimeout(pressTimer); press(); }
+      });
     }
     box.append(b);
   }
