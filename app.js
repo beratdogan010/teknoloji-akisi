@@ -30,6 +30,7 @@ function save(key, val) {
 
 const state = {
   shown: new Map(),            // ekranda gösterilen haberler
+  floor: {},                   // konu sınırı dolduğunda tutulan en eski haberin tarihi
   pending: new Map(),          // gelen ama henüz eklenmemiş yeni haberler
   read: new Set(load('read', [])),
   hidden: new Set(load('hidden', [])),
@@ -330,6 +331,11 @@ function parse(src, text) {
 function addItems(src, items, direct) {
   const limit = src.type === 'acad' ? 5 * PER_SOURCE : PER_SOURCE;
   items = items.sort((a, b) => b.date - a.date).slice(0, limit);
+  // Konu sınırına takılıp silinecek kadar eski haberler hiç eklenmez; ekranda gösterilenlerden eski olanlar
+  // "yeni haber" sayılmaz, doğrudan yerine eklenir (yalnızca en üsttekinden yeni olanlar düğmeyle gösterilir)
+  const floor = state.floor[src.cat] || 0;
+  let newest = 0;
+  for (const i of state.shown.values()) if (i.date > newest && (srcById[i.src] || {}).cat === src.cat) newest = i.date;
   for (const raw of items) {
     if (!raw.title || !raw.link) continue;
     const id = raw.link;
@@ -340,11 +346,11 @@ function addItems(src, items, direct) {
       if (raw.core) known.core = true;
       continue;
     }
-    if (Date.now() - raw.date > maxAge(src.id)) continue;
+    if (Date.now() - raw.date > maxAge(src.id) || raw.date < floor) continue;
     const item = { id, title: raw.title, link: raw.link, date: raw.date, summary: raw.summary || '',
                    venue: raw.venue || '', lang: raw.lang || src.lang, dateOnly: !!raw.dateOnly, src: src.id,
                    venueId: raw.venueId || '', vtype: raw.vtype || '', core: !!raw.core, cites: raw.cites || 0 };
-    if (direct) state.shown.set(id, item);
+    if (direct || raw.date <= newest) state.shown.set(id, item);
     else state.pending.set(id, item);
   }
   return items.length;
@@ -454,7 +460,12 @@ function prune() {
     (byCat[src.cat] = byCat[src.cat] || []).push(i);
   }
   const cap = cat => cat === 'acad' ? Math.max(MAX_ITEMS, 60 * state.acadOn.size) : MAX_ITEMS;
-  const arr = Object.entries(byCat).flatMap(([cat, l]) => l.sort((a, b) => b.date - a.date).slice(0, cap(cat)));
+  state.floor = {};
+  const arr = Object.entries(byCat).flatMap(([cat, l]) => {
+    l.sort((a, b) => b.date - a.date);
+    if (l.length >= cap(cat)) state.floor[cat] = l[cap(cat) - 1].date;
+    return l.slice(0, cap(cat));
+  });
   state.shown = new Map(arr.map(i => [i.id, i]));
 }
 
