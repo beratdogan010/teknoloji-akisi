@@ -437,6 +437,12 @@ async function refresh(initial, force) {
     runPool(list, CONCURRENCY, src => loadSource(src, initial)),
     loadAcad(acad, initial, withAcad)
   ]);
+  // Yedek: GitHub'ın zamanlanmış görevi gecikir ya da atlanırsa (sunucu verisi 1 saatten eskiyse),
+  // açık sekmedeki kaynaklar tarayıcıdan doğrudan güncellenir
+  if (IS_HOSTED && state.cat !== 'acad' && (!state.dataTime || Date.now() - state.dataTime > 60 * 60 * 1000)) {
+    const live = SOURCES.filter(s => s.cat === state.cat && !state.hidden.has(s.id));
+    await runPool(live, CONCURRENCY, src => loadSource(src, initial));
+  }
   if (withAcad && state.acadOn.size) {
     state.lastAcad = Date.now();
     save('lastAcad', state.lastAcad);
