@@ -5,7 +5,9 @@ name: Haberleri topla
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # Saat başı ve buçuklar GitHub'da en yoğun anlardır; görevler o anlarda gecikir ya da atlanır.
+    # Bu yüzden 7. ve 37. dakikalarda çalışır.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -48,6 +50,9 @@ jobs:
       # GitHub, 60 gün boyunca depoda değişiklik olmazsa zamanlanmış görevleri durdurur.
       # Günde bir kez küçük bir tarih dosyası güncellenerek görev açık tutulur.
       - name: Görevi açık tut
+        # Aynı anda başka bir çalıştırma ya da dosya yüklemesi olursa gönderim reddedilebilir;
+        # bu adım başarısız olsa da haberler yine yayımlanır
+        continue-on-error: true
         run: |
           date -u +%F > son-calisma.txt
           git config user.name "github-actions[bot]"
@@ -55,7 +60,8 @@ jobs:
           git add son-calisma.txt
           if ! git diff --cached --quiet; then
             git commit -m "Günlük çalışma kaydı"
-            git push
+            git pull --rebase -X theirs || true
+            git push || true
           fi
 
       - uses: actions/configure-pages@v5
