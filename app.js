@@ -679,6 +679,20 @@ function render() {
   updateStatus();
 }
 
+/* Yalnızca seçilen kaynak açık kalır; zaten tek açık kaynak oysa bütün kaynaklar yeniden açılır */
+let chipClickTimer = null, chipClickSrc = null, pressTimer = null, longPressed = false;
+function solo(src) {
+  const same = SOURCES.filter(s => s.cat === src.cat);
+  const alone = !state.hidden.has(src.id) && same.every(s => s.id === src.id || state.hidden.has(s.id));
+  for (const s of same) {
+    if (alone || s.id === src.id) state.hidden.delete(s.id);
+    else state.hidden.add(s.id);
+  }
+  save('hidden', [...state.hidden]);
+  renderChips();
+  render();
+}
+
 function renderChips() {
   const box = document.getElementById('chips');
   box.replaceChildren();
@@ -698,7 +712,8 @@ function renderChips() {
     const dot = document.createElement('span');
     dot.className = 'dot';
     b.append(dot, (acad ? (off ? '+ ' : '✓ ') : '') + src.name);
-    b.addEventListener('click', () => {
+    if (!acad) b.title += ' · çift tıkla ya da basılı tut: yalnızca bu kaynak';
+    const toggle = () => {
       if (acad) {
         if (state.acadOn.has(src.id)) state.acadOn.delete(src.id);
         else { state.acadOn.add(src.id); loadAcad([src], true, false).then(() => { prune(); persist(); }); }
@@ -709,7 +724,25 @@ function renderChips() {
       }
       renderChips();
       render();
-    });
+    };
+    if (acad) b.addEventListener('click', toggle);
+    else {
+      // Tek tıklama gizler/gösterir; çift tıklama ya da basılı tutma yalnızca bu kaynağı açık bırakır
+      b.addEventListener('click', () => {
+        if (longPressed) { longPressed = false; return; }
+        if (chipClickTimer && chipClickSrc === src.id) { clearTimeout(chipClickTimer); chipClickTimer = null; solo(src); return; }
+        clearTimeout(chipClickTimer);
+        chipClickSrc = src.id;
+        chipClickTimer = setTimeout(() => { chipClickTimer = null; toggle(); }, 280);
+      });
+      b.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse') return;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => { longPressed = true; solo(src); if (navigator.vibrate) navigator.vibrate(20); }, 500);
+      });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => clearTimeout(pressTimer));
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    }
     box.append(b);
   }
 }
