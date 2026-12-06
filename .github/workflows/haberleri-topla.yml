@@ -70,5 +70,16 @@ jobs:
         with:
           path: .
 
+      # GitHub Pages bir önceki yayını henüz bitirmediyse "Deployment failed, try again later" verir;
+      # bu durumda 45 saniye bekleyip bir kez daha dener
       - id: yayin
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Yayın başarısızsa bekle
+        if: steps.yayin.outcome == 'failure'
+        run: sleep 45
+
+      - id: yayin2
+        if: steps.yayin.outcome == 'failure'
         uses: actions/deploy-pages@v4
