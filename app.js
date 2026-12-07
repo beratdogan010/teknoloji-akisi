@@ -830,7 +830,14 @@ searchBox.addEventListener('input', () => { if (!(state.cat === 'acad' && state.
 searchBox.addEventListener('keydown', e => { if (e.key === 'Enter' && state.cat === 'acad') runSearch(searchBox.value); });
 document.getElementById('oaSearch').addEventListener('click', () => runSearch(searchBox.value));
 document.getElementById('newBar').addEventListener('click', showPending);
-document.getElementById('refreshBtn').addEventListener('click', () => refresh(false, true));
+/* Yenile düğmesi: gelen yeni haberler bekletilmeden listeye eklenir ve sayfa başına dönülür
+   (otomatik yenilemede ise okuma bölünmesin diye "N yeni haber" düğmesiyle gösterilir) */
+document.getElementById('refreshBtn').addEventListener('click', async () => {
+  if (state.loading) return;
+  await refresh(true, true);
+  if (state.pending.size) showPending();
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 const unread = document.getElementById('unreadOnly');
 unread.checked = state.unreadOnly;
