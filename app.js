@@ -493,7 +493,8 @@ async function loadAcad(srcs, direct, force) {
 
 const acadDue = () => Date.now() - state.lastAcad >= state.acadInterval * 60000;
 
-/* initial: sayfa ilk açıldı, haberler doğrudan eklenir. force: Yenile düğmesi, akademi de beklemeden güncellenir. */
+/* initial: haberler doğrudan listeye eklenir (sayfa ilk açıldığında, uygulamaya geri dönüldüğünde ya da sayfa başındayken).
+   force: Yenile düğmesi, akademi de beklemeden güncellenir. */
 async function refresh(initial, force) {
   if (state.loading) return;
   state.loading = true;
@@ -507,15 +508,13 @@ async function refresh(initial, force) {
     runPool(list, CONCURRENCY, src => loadSource(src, initial)),
     loadAcad(acad, initial, withAcad)
   ]);
-  // Yedek: GitHub'ın zamanlanmış görevi gecikir ya da atlanırsa (sunucu verisi 1 saatten eskiyse),
-  // açık sekmedeki kaynaklar tarayıcıdan doğrudan güncellenir
-  if (IS_HOSTED && state.cat !== 'acad' && (!state.dataTime || Date.now() - state.dataTime > 60 * 60 * 1000)) {
-    const live = SOURCES.filter(s => s.cat === state.cat && !state.hidden.has(s.id));
-    await runPool(live, CONCURRENCY, src => loadSource(src, initial));
-  }
   if (withAcad && state.acadOn.size) {
     state.lastAcad = Date.now();
     save('lastAcad', state.lastAcad);
+  }
+  if (initial && state.pending.size) {
+    for (const [id, it] of state.pending) state.shown.set(id, it);
+    state.pending.clear();
   }
 
   state.loading = false;
@@ -524,7 +523,26 @@ async function refresh(initial, force) {
   persist();
   render();
   scheduleNext();
+
+  liveFallback(initial);
 }
+  // Yedek: GitHub'ın zamanlanmış görevi gecikir ya da atlanırsa (sunucu verisi 1 saatten eskiyse) kaynaklar tarayıcıdan
+  // doğrudan güncellenir. Bu arka planda yapılır; hazır dosyadaki haberler beklemeden gösterilir, gelenler listeye eklenir.
+async function liveFallback(direct) {
+  if (IS_HOSTED && !state.live && state.cat !== 'acad' && (!state.dataTime || Date.now() - state.dataTime > 60 * 60 * 1000)) {
+    state.live = true;
+    updateStatus();
+    const live = SOURCES.filter(s => s.cat === state.cat && !state.hidden.has(s.id));
+    try { await runPool(live, CONCURRENCY, src => loadSource(src, direct || atTop())); }
+    finally {
+      state.live = false;
+      prune();
+      persist();
+      render();
+    }
+  }
+}
+const atTop = () => window.scrollY < 300;
 
 function prune() {
   const now = Date.now();
@@ -560,19 +578,19 @@ function showPending() {
 }
 
 let timer = null;
-let missedWhileHidden = false;
 function scheduleNext() {
   clearTimeout(timer);
   state.nextUpdate = Date.now() + state.interval * 60000;
-  timer = setTimeout(() => {
-    if (document.hidden) { missedWhileHidden = true; return; }
-    refresh(false);
-  }, state.interval * 60000);
+  timer = setTimeout(() => { if (!document.hidden) refresh(atTop()); }, state.interval * 60000);
   updateStatus();
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && missedWhileHidden) { missedWhileHidden = false; refresh(false); }
+/* Telefonda uygulama arka plandayken zamanlayıcı durur. Geri dönüldüğünde güncelleme vakti geçmişse hemen güncellenir
+   ve yeni haberler "N yeni haber" düğmesi beklenmeden listenin başına eklenir. */
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || state.loading || !state.lastUpdate || Date.now() < state.nextUpdate) return;
+  await refresh(true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 /* ---------- Görünüm ---------- */
@@ -843,7 +861,7 @@ function renderChips() {
 
 function updateStatus() {
   const el = document.getElementById('status');
-  if (state.loading) { el.textContent = 'Güncelleniyor…'; return; }
+  if (state.loading || (state.live && state.cat !== 'acad')) { el.textContent = 'Güncelleniyor…'; return; }
   if (!state.lastUpdate) { el.textContent = ''; return; }
   const when = t => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   el.textContent = state.cat === 'acad'
