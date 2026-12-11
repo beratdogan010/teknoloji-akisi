@@ -57,6 +57,76 @@ const state = {
 /* Eski sürümden kalan, yayın türü ve yayın yeri bilgisi olmayan akademi kayıtları atılır; süzgeçler bu bilgilere dayanıyor */
 for (const it of load('cache', [])) if (!(it.dateOnly && !('vtype' in it))) state.shown.set(it.id, it);
 
+/* ---------- Çeviri ----------
+   Tarayıcının çeviri özelliği olmayan yerlerde (telefona eklenen kısayol gibi) başlık ve özetler sayfanın içinde çevrilir.
+   Önce Google Çeviri'nin açık uç noktası, olmazsa MyMemory denenir. Çeviriler bu tarayıcıda saklanır, aynı metin tekrar gönderilmez. */
+const TR_LANGS = [['auto', 'Otomatik'], ['en', 'İngilizce'], ['tr', 'Türkçe'], ['de', 'Almanca'], ['fr', 'Fransızca'], ['es', 'İspanyolca'],
+                  ['it', 'İtalyanca'], ['ru', 'Rusça'], ['ar', 'Arapça'], ['ja', 'Japonca'], ['zh-CN', 'Çince']];
+const tr = { on: load('trOn', false), from: load('trFrom', 'en'), to: load('trTo', 'tr'),
+             cache: load('trCache', {}), busy: false, failed: new Set() };
+const trKey = t => tr.from + '>' + tr.to + '|' + t;
+function trNeeded(src) { return tr.on && tr.from !== tr.to && (tr.from === 'auto' ? src.lang !== tr.to : src.lang === tr.from); }
+function trText(t) { return (t && tr.cache[trKey(t)]) || t; }
+function trSaveCache() {
+  const keys = Object.keys(tr.cache);
+  if (keys.length > 2000) for (const k of keys.slice(0, keys.length - 1500)) delete tr.cache[k];
+  save('trCache', tr.cache);
+}
+async function trGoogle(texts) {
+  const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=' + encodeURIComponent(tr.from) +
+              '&tl=' + encodeURIComponent(tr.to) + '&q=' + encodeURIComponent(texts.join('\n'));
+  const d = JSON.parse(await fetchText(url));
+  const out = (d[0] || []).map(seg => seg[0] || '').join('').split('\n').map(x => x.trim());
+  if (out.length !== texts.length) throw new Error('Çeviri eşleşmedi');
+  return out;
+}
+async function trMyMemory(t) {
+  const pair = (tr.from === 'auto' ? 'Autodetect' : tr.from) + '|' + tr.to;
+  const d = JSON.parse(await fetchText('https://api.mymemory.translated.net/get?langpair=' + encodeURIComponent(pair) + '&q=' + encodeURIComponent(t)));
+  const r = d.responseData && d.responseData.translatedText;
+  if (!r || d.quotaFinished) throw new Error('Çeviri yok');
+  return r;
+}
+/* Ekrandaki çevrilmemiş metinleri küçük gruplar hâlinde çevirir, bitince listeyi yeniden çizer */
+async function translateVisible(items) {
+  if (!tr.on || tr.busy) return;
+  const need = [];
+  for (const it of items.slice(0, 120)) {
+    const src = it.src === 'search' ? SEARCH_SRC : srcById[it.src];
+    if (!src || !trNeeded(src)) continue;
+    for (const t of [it.title, it.summary]) {
+      if (t && !tr.cache[trKey(t)] && !tr.failed.has(trKey(t)) && !need.includes(t)) need.push(t);
+    }
+  }
+  if (!need.length) return;
+  tr.busy = true;
+  try {
+    // istek adresi çok uzamasın diye metinler yaklaşık 1800 karakterlik gruplara bölünür
+    for (let i = 0, j; i < need.length; i = j) {
+      let len = 0;
+      for (j = i; j < need.length && (j === i || len + need[j].length < 1800); j++) len += Math.min(need[j].length, 600);
+      const part = need.slice(i, j).map(t => t.replace(/\s+/g, ' ').slice(0, 600));
+      let res;
+      try { res = await trGoogle(part); }
+      catch {
+        res = [];
+        for (const t of part) { try { res.push(await trMyMemory(t)); } catch { res.push(null); } }
+      }
+      part.forEach((t, k) => {
+        const key = trKey(need[i + k]);
+        if (res[k]) tr.cache[key] = res[k]; else tr.failed.add(key);
+      });
+      trSaveCache();
+      render();
+    }
+  } finally { tr.busy = false; }
+}
+/* Çeviri açıkken haber bağlantısı Google Çeviri üzerinden, sayfa çevrilmiş olarak açılır */
+function trLink(src, link) {
+  if (!trNeeded(src) || !/^https?:/.test(link)) return link;
+  return 'https://translate.google.com/translate?sl=' + encodeURIComponent(tr.from) + '&tl=' + encodeURIComponent(tr.to) + '&u=' + encodeURIComponent(link);
+}
+
 /* ---------- Ağ ---------- */
 async function fetchText(url, timeout = TIMEOUT_MS) {
   const ctrl = new AbortController();
@@ -641,6 +711,14 @@ function render() {
       meta.append(v);
     }
     meta.append(time);
+    if (translated && /^https?:/.test(it.link)) {
+      const o = document.createElement('a');
+      o.className = 'orig';
+      o.href = it.link; o.target = '_blank'; o.rel = 'noopener noreferrer';
+      o.textContent = 'orijinal';
+      o.addEventListener('click', () => { state.read.add(it.id); card.classList.add('read'); persist(); });
+      meta.append(o);
+    }
     if (src.cat === 'acad') {
       const extra = [];
       if (it.vtype === 'conference') extra.push('Konferans');
@@ -650,10 +728,12 @@ function render() {
 
     const a = document.createElement('a');
     a.className = 'title';
-    a.href = it.link;
+    const translated = trNeeded(src);
+    a.href = trLink(src, it.link);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.textContent = it.title;
+    a.textContent = translated ? trText(it.title) : it.title;
+    if (translated && a.textContent !== it.title) a.title = it.title;
     a.addEventListener('click', () => {
       state.read.add(it.id);
       card.classList.add('read');
@@ -664,7 +744,7 @@ function render() {
     if (it.summary) {
       const p = document.createElement('div');
       p.className = 'sum';
-      p.textContent = it.summary;
+      p.textContent = translated ? trText(it.summary) : it.summary;
       card.append(p);
     }
     list.append(card);
@@ -683,6 +763,7 @@ function render() {
   bar.style.display = n ? 'block' : 'none';
   bar.textContent = n + ' yeni haber · göster';
   updateStatus();
+  translateVisible(items);
 }
 
 /* Yalnızca seçilen kaynak açık kalır; zaten tek açık kaynak oysa bütün kaynaklar yeniden açılır */
@@ -838,6 +919,17 @@ document.getElementById('refreshBtn').addEventListener('click', async () => {
   if (state.pending.size) showPending();
   else window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+/* Çeviri seçenekleri: varsayılan İngilizce → Türkçe */
+for (const [id, key, langs] of [['trFrom', 'from', TR_LANGS], ['trTo', 'to', TR_LANGS.filter(l => l[0] !== 'auto')]]) {
+  const el = document.getElementById(id);
+  for (const [v, n] of langs) { const o = document.createElement('option'); o.value = v; o.textContent = n; el.append(o); }
+  el.value = tr[key];
+  el.addEventListener('change', () => { tr[key] = el.value; save(id, el.value); tr.failed.clear(); render(); });
+}
+const trOn = document.getElementById('trOn');
+trOn.checked = tr.on;
+trOn.addEventListener('change', () => { tr.on = trOn.checked; save('trOn', tr.on); tr.failed.clear(); render(); });
 
 const unread = document.getElementById('unreadOnly');
 unread.checked = state.unreadOnly;

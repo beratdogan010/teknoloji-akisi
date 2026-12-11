@@ -67,6 +67,9 @@
   .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); cursor: pointer; }
   .check input { height: auto; }
   .push-right { margin-left: auto; }
+  .tr-row select { width: auto; }
+  .tr-arrow { color: var(--muted); }
+  .orig { font-size: 12px; color: var(--muted); margin-left: 6px; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; max-height: 40vh; overflow-y: auto; }
   .chips.closed { display: none; }
   /* Basılı tutunca metin seçilmesin, telefon menüsü açılmasın, çift dokunuş yakınlaştırmasın */
@@ -147,7 +150,7 @@
     <div id="about" class="about" hidden>
       <p><strong>Teknoloji ve Bilim</strong> teknoloji, bilim ve akademi alanlarındaki haberleri ve yayınları tek sayfada toplayan, kâr amacı gütmeyen kişisel bir projedir.</p>
       <p>Telefonunuza uygulamayı kısayol olarak eklemek için, telefonunuzun tarayıcısında projeyi açın ve tarayıcı menüsünden yükle ve kısayol oluştur yerine geldikten sonra kısayol oluştur diyerek telefonunuza kısayol olarak ekleyebilirsiniz.</p>
-      <p>Okundu işaretlerin, takip ettiğin başlıklar ve ayarların yalnızca kendi tarayıcında saklanır; hiçbir kişisel veri toplanmaz ya da paylaşılmaz. Akademi aramaları doğrudan senin bağlantından OpenAlex'e gönderilir.</p>
+      <p>Okundu işaretlerin, takip ettiğin başlıklar ve ayarların yalnızca kendi tarayıcında saklanır; hiçbir kişisel veri toplanmaz ya da paylaşılmaz. Akademi aramaları doğrudan senin bağlantından OpenAlex'e gönderilir. Seçeneklerden çeviriyi açarsan, çevrilecek başlıklar ve özetler çeviri için Google Çeviri'ye gönderilir.</p>
       <p>Haber ve yayınların tüm hakları yayıncılarına aittir; bağlantılar seni her zaman orijinal kaynağa götürür.</p>
       <p>Kaynak kod: <a href="https://github.com/beratdogan010/teknoloji-akisi" target="_blank" rel="noopener noreferrer">github.com/beratdogan010/teknoloji-akisi</a></p>
     </div>
@@ -202,6 +205,13 @@
         <button id="srcToggle" class="push-right">Kaynakları göster</button>
       </div>
 
+      <div class="row tr-row">
+        <label class="check"><input type="checkbox" id="trOn"> Çevir</label>
+        <select id="trFrom" title="Çevrilecek haberlerin dili" aria-label="Kaynak dil"></select>
+        <span class="tr-arrow">→</span>
+        <select id="trTo" title="Çeviri dili" aria-label="Hedef dil"></select>
+      </div>
+
       <div class="chips" id="chips"></div>
     </div>
   </div>
@@ -212,6 +222,6 @@
   <main id="list"></main>
 </div>
 
-<script src="app.js?v=2026120701"></script>
+<script src="app.js?v=2026121101"></script>
 </body>
 </html>
