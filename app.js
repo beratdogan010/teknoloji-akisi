@@ -691,6 +691,7 @@ function render() {
       lastDay = label;
     }
     const src = it.src === 'search' ? SEARCH_SRC : srcById[it.src];
+    const translated = trNeeded(src);
     const card = document.createElement('article');
     card.className = 'item' + (state.read.has(it.id) ? ' read' : '');
 
@@ -728,7 +729,6 @@ function render() {
 
     const a = document.createElement('a');
     a.className = 'title';
-    const translated = trNeeded(src);
     a.href = trLink(src, it.link);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
