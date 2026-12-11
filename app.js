@@ -38,7 +38,7 @@ const state = {
   lang: load('lang', 'all'),
   field: load('field', 'cs'),
   unreadOnly: load('unreadOnly', false),
-  interval: IS_HOSTED ? 15 : 10,                  // otomatik güncelleme (dk): web 15, eklenti 10
+  interval: IS_HOSTED ? 30 : 10,                  // otomatik güncelleme (dk): web 30, eklenti 10
   srcStatus: {},
   lastUpdate: null,
   nextUpdate: null,
@@ -412,6 +412,7 @@ function addItems(src, items, direct) {
     const known = state.shown.get(id) || state.pending.get(id);
     if (known) {
       if (raw.cites != null) known.cites = raw.cites;
+      if (raw.summary && !known.summary) known.summary = raw.summary;
       for (const k of ['vtype', 'venueId', 'venue']) if (raw[k] && !known[k]) known[k] = raw[k];
       if (raw.core) known.core = true;
       continue;
@@ -526,11 +527,12 @@ async function refresh(initial, force) {
 
   liveFallback(initial);
 }
-  // Yedek: GitHub'ın zamanlanmış görevi gecikir ya da atlanırsa (sunucu verisi 1 saatten eskiyse) kaynaklar tarayıcıdan
-  // doğrudan güncellenir. Bu arka planda yapılır; hazır dosyadaki haberler beklemeden gösterilir, gelenler listeye eklenir.
+/* Hazır dosyada telif nedeniyle özet yok. Her güncellemede (30 dakikada bir) açık konunun kaynakları tarayıcıdan da çekilir:
+   özetler buradan gelir, GitHub'ın görevi gecikirse yeni haberler de. Arka planda yapılır, liste beklemeden gösterilir. */
 async function liveFallback(direct) {
-  if (IS_HOSTED && !state.live && state.cat !== 'acad' && (!state.dataTime || Date.now() - state.dataTime > 60 * 60 * 1000)) {
+  if (IS_HOSTED && !state.live && state.cat !== 'acad') {
     state.live = true;
+    (state.liveAt = state.liveAt || {})[state.cat] = Date.now();
     updateStatus();
     const live = SOURCES.filter(s => s.cat === state.cat && !state.hidden.has(s.id));
     try { await runPool(live, CONCURRENCY, src => loadSource(src, direct || atTop())); }
@@ -907,6 +909,8 @@ function setCat(c) {
   applySrcToggle(srcOpen);
   renderChips();
   render();
+  // Bu konunun özetleri son güncellemeden beri çekilmediyse (başka sekmedeyken) şimdi çekilir
+  if (c !== 'acad' && !state.loading && state.lastUpdate && ((state.liveAt || {})[c] || 0) < state.lastUpdate) liveFallback(atTop());
 }
 
 function setField(f) {
